@@ -14,9 +14,8 @@ export const RoomShowcase = ({
       id="room-showcase"
       style={{
         position: "relative",
-        padding: isMobile ? "32px 14px 44px" : "64px 24px 68px",
+        padding: isMobile ? "32px 16px 44px" : "64px 40px 68px",
         scrollMarginTop: "80px",
-        maxWidth: "1360px",
         boxSizing: "border-box",
         margin: "0 auto",
         width: "100%",

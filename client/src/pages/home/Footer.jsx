@@ -18,7 +18,7 @@ export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
     <footer
       style={{
         borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-        padding: isMobile ? "32px 16px" : "36px 28px",
+        padding: isMobile ? "32px 0" : "36px 0",
         background: "#08080A",
         color: "rgba(255, 255, 255, 0.6)",
         boxSizing: "border-box",
@@ -27,9 +27,10 @@ export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
     >
       <div
         style={{
-          maxWidth: "1504px",
           width: "100%",
           margin: "0 auto",
+          padding: isMobile ? "0 16px" : "0 40px",
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: isMobile ? "column" : "row",
           alignItems: isMobile ? "flex-start" : "center",

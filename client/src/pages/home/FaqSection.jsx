@@ -70,8 +70,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
     <section
       id="faq"
       style={{
-        padding: isMobile ? "36px 16px 54px" : "48px 28px 76px",
-        maxWidth: "1560px",
+        padding: isMobile ? "36px 16px 54px" : "48px 40px 76px",
         boxSizing: "border-box",
         margin: "0 auto",
         width: "100%"

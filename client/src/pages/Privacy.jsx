@@ -84,7 +84,7 @@ export default function Privacy() {
             padding: "36px 0 44px 0"
           }}
         >
-          <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 36px" }}>
+          <div style={{ margin: "0 auto", padding: "0 clamp(16px, 3vw, 40px)", boxSizing: "border-box" }}>
             {/* Breadcrumb */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "rgba(255,255,255,0.45)", marginBottom: "20px" }}>
               <Link to="/" style={{ color: "rgba(255,255,255,0.7)", textDecoration: "none" }}>Home</Link>
@@ -126,7 +126,6 @@ export default function Privacy() {
         {/* Two-Column Grid: Sidebar Index + Document Body */}
         <div
           style={{
-            maxWidth: "1440px",
             margin: "0 auto",
             padding: "48px 36px 0 36px",
             display: "grid",

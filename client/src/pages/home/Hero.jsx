@@ -23,9 +23,17 @@ export const Hero = ({
           max-height: 840px;
           display: flex;
           align-items: center;
-          padding: 20px 56px;
+          padding: 0;
           overflow: hidden;
           box-sizing: border-box;
+        }
+        .hero-inner {
+          width: 100%;
+          margin: 0 auto;
+          padding: 20px 40px;
+          box-sizing: border-box;
+          position: relative;
+          z-index: 2;
         }
         .hero-scrim {
           position: absolute;
@@ -73,8 +81,10 @@ export const Hero = ({
         /* Large Tablets / Small Laptops (1024px to 1200px) */
         @media (max-width: 1200px) {
           .hero-section {
-            padding: 20px 36px;
             background-position: right -60px center;
+          }
+          .hero-inner {
+            padding: 20px 32px;
           }
           .hero-content {
             max-width: 460px;
@@ -93,8 +103,10 @@ export const Hero = ({
             height: auto;
             min-height: 520px;
             max-height: none;
-            padding: 44px 28px 52px;
             background-position: right -100px center;
+          }
+          .hero-inner {
+            padding: 44px 28px 52px;
           }
           .hero-scrim {
             background: linear-gradient(90deg, #0A0B0E 0%, rgba(10, 11, 14, 0.97) 54%, rgba(10, 11, 14, 0.65) 78%, rgba(10, 11, 14, 0.3) 100%);
@@ -118,9 +130,11 @@ export const Hero = ({
             height: auto;
             min-height: auto;
             max-height: none;
-            padding: 32px 18px 36px;
             background-position: 75% center;
             align-items: flex-start;
+          }
+          .hero-inner {
+            padding: 32px 16px 36px;
           }
           .hero-scrim {
             background: linear-gradient(180deg, rgba(10, 11, 14, 0.90) 0%, rgba(10, 11, 14, 0.84) 45%, rgba(10, 11, 14, 0.97) 100%);
@@ -161,15 +175,7 @@ export const Hero = ({
       <div className="hero-scrim" aria-hidden="true" />
 
       {/* Main Hero Container */}
-      <div
-        style={{
-          maxWidth: "1340px",
-          width: "100%",
-          margin: "0 auto",
-          position: "relative",
-          zIndex: 2
-        }}
-      >
+      <div className="hero-inner">
         <div className="hero-content">
           {/* Headline */}
           <h1 className="font-heading hero-title">

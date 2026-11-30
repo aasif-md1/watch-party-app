@@ -94,8 +94,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
     <section
       id="how-it-works"
       style={{
-        padding: isMobile ? "36px 16px 54px" : "40px 28px 68px",
-        maxWidth: "1560px",
+        padding: isMobile ? "36px 16px 54px" : "40px 40px 68px",
         boxSizing: "border-box",
         margin: "0 auto",
         width: "100%"

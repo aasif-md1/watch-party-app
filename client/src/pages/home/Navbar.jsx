@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { LogOut, User, Menu, X, Edit2, Check, Sparkles } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { LogOut, User, Menu, X, Edit2, Check } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { BrandLogo } from "../../components/BrandLogo";
 
@@ -23,6 +24,8 @@ export const Navbar = ({
   }, [isMobileProp]);
   const isMobile = isMobileProp !== undefined ? isMobileProp : detectedMobile;
 
+  const navigate = useNavigate();
+  const location = useLocation();
   const auth = useAuth();
   const currentUser = user || auth.user;
   const handleSignOut = signOut || auth.signOut;
@@ -194,8 +197,18 @@ export const Navbar = ({
     { id: "home", label: "Home" },
     { id: "features", label: "Features" },
     { id: "how-it-works", label: "How it Works" },
-    { id: "faq", label: "FAQ" }
+    { id: "faq", label: "FAQ" },
+    { id: "about", label: "About", path: "/about" }
   ];
+
+  const handleNavClick = (link) => {
+    setMobileMenuOpen(false);
+    if (link.path) {
+      navigate(link.path);
+      return;
+    }
+    scrollToSection(link.id);
+  };
 
   // Determine what display name text to show in the navbar:
   // - If user just logged in and hasn't saved or skipped: show ONLY the image (no name text)
@@ -228,10 +241,9 @@ export const Navbar = ({
       >
         <div
           style={{
-            maxWidth: "1440px",
             width: "100%",
             margin: "0 auto",
-            padding: isMobile ? "0 16px" : "0 36px",
+            padding: isMobile ? "0 16px" : "0 40px",
             boxSizing: "border-box",
             display: "flex",
             alignItems: "center",
@@ -261,12 +273,14 @@ export const Navbar = ({
             }}
           >
             {navLinks.map((link) => {
-              const isActive = activeSection === link.id;
+              const isActive = link.path
+                ? location.pathname === link.path
+                : location.pathname === "/" && activeSection === link.id;
               return (
                 <button
                   key={link.id}
                   type="button"
-                  onClick={() => scrollToSection(link.id)}
+                  onClick={() => handleNavClick(link)}
                   style={{
                     background: "none",
                     border: "none",
@@ -536,15 +550,19 @@ export const Navbar = ({
               boxShadow: "0 12px 30px rgba(0,0,0,0.9)"
             }}
           >
-            {navLinks.map((link) => (
+            {navLinks.map((link) => {
+              const isActive = link.path
+                ? location.pathname === link.path
+                : location.pathname === "/" && activeSection === link.id;
+              return (
               <button
                 key={link.id}
                 type="button"
-                onClick={() => scrollToSection(link.id)}
+                onClick={() => handleNavClick(link)}
                 style={{
                   background: "none",
                   border: "none",
-                  color: activeSection === link.id ? "#E50914" : "#FFFFFF",
+                  color: isActive ? "#E50914" : "#FFFFFF",
                   fontSize: "1.05rem",
                   fontWeight: "600",
                   textAlign: "left",
@@ -553,7 +571,8 @@ export const Navbar = ({
               >
                 {link.label}
               </button>
-            ))}
+              );
+            })}
           </div>
         )}
       </nav>

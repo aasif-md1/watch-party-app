@@ -10,8 +10,7 @@ export const CtaBanner = ({
   return (
     <section
       style={{
-        padding: isMobile ? "0 16px 60px" : "0 28px 85px",
-        maxWidth: "1560px",
+        padding: isMobile ? "0 16px 60px" : "0 40px 85px",
         boxSizing: "border-box",
         margin: "0 auto",
         width: "100%"

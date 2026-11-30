@@ -37,8 +37,7 @@ export const FeatureGrid = ({ isHinglish, isMobile }) => {
     <section
       id="features"
       style={{
-        padding: isMobile ? "24px 16px 40px" : "28px 28px 48px",
-        maxWidth: "1560px",
+        padding: isMobile ? "24px 16px 40px" : "28px 40px 48px",
         boxSizing: "border-box",
         margin: "0 auto",
         width: "100%"

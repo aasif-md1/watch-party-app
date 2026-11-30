@@ -94,7 +94,7 @@ export default function Contact() {
         openCreateModal={() => { window.location.href = "/"; }}
       />
 
-      <main style={{ flex: 1, paddingTop: "100px", paddingBottom: "80px", maxWidth: "1440px", margin: "0 auto", width: "100%", paddingLeft: "clamp(16px, 4vw, 36px)", paddingRight: "clamp(16px, 4vw, 36px)", boxSizing: "border-box" }}>
+      <main style={{ flex: 1, paddingTop: "100px", paddingBottom: "80px", margin: "0 auto", width: "100%", paddingLeft: "clamp(16px, 3vw, 40px)", paddingRight: "clamp(16px, 3vw, 40px)", boxSizing: "border-box" }}>
         {/* Breadcrumb */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "rgba(255,255,255,0.5)", marginBottom: "32px" }}>
           <Link to="/" style={{ color: "rgba(255,255,255,0.7)", textDecoration: "none" }}>Home</Link>

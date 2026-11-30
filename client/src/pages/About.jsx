@@ -95,7 +95,7 @@ export default function About() {
             padding: "36px 0 54px 0"
           }}
         >
-          <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 36px" }}>
+          <div style={{ margin: "0 auto", padding: "0 clamp(16px, 3vw, 40px)", boxSizing: "border-box" }}>
             {/* Breadcrumb */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "rgba(255,255,255,0.45)", marginBottom: "24px" }}>
               <Link to="/" style={{ color: "rgba(255,255,255,0.7)", textDecoration: "none" }}>Home</Link>
@@ -129,7 +129,7 @@ export default function About() {
         </section>
 
         {/* Outer Standard Layout Container */}
-        <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "52px 36px 0 36px" }}>
+        <div style={{ margin: "0 auto", padding: "52px clamp(16px, 3vw, 40px) 0 clamp(16px, 3vw, 40px)", boxSizing: "border-box" }}>
 
           {/* Real Architectural Specs Strip */}
           <section style={{ marginBottom: "68px" }}>
