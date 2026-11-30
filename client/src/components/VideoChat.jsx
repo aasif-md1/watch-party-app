@@ -743,7 +743,7 @@ const VideoChat = ({ socket, roomId, username }) => {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.15s ease;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .vc-tool-btn:hover {
           background: rgba(255, 255, 255, 0.14);
@@ -773,7 +773,7 @@ const VideoChat = ({ socket, roomId, username }) => {
           justify-content: center;
           cursor: pointer;
           box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
-          transition: all 0.15s ease;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .vc-end-call-btn:hover {
           background: #ef4444;
@@ -828,7 +828,7 @@ const VideoChat = ({ socket, roomId, username }) => {
           padding: 6px 8px;
           text-align: left;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .vc-look-card:hover {
           background: rgba(255, 255, 255, 0.07);

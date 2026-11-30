@@ -38,12 +38,12 @@ export const RoomShowcase = ({
         <h2
           className="font-heading"
           style={{
-            fontSize: isMobile ? "1.75rem" : "2.35rem",
-            fontWeight: "900",
+            fontSize: isMobile ? "1.75rem" : "2.25rem",
+            fontWeight: "600",
             color: "#FFFFFF",
             margin: "0 0 8px 0",
-            letterSpacing: "-0.025em",
-            lineHeight: 1.18
+            letterSpacing: "-0.02em",
+            lineHeight: 1.15
           }}
         >
           {isHinglish
@@ -84,28 +84,7 @@ export const RoomShowcase = ({
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* ========================================================= */}
-        {/* SOFT RED AMBIENT BACKLIGHT GLOW (Ambilight Aura)          */}
-        {/* ========================================================= */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: isMobile ? "-14px -10px" : "-28px -36px",
-            borderRadius: isMobile ? "24px" : "36px",
-            background: isHovered
-              ? "radial-gradient(ellipse at 50% 50%, rgba(255, 24, 48, 0.42) 0%, rgba(220, 16, 38, 0.24) 45%, rgba(180, 10, 28, 0.08) 72%, transparent 100%)"
-              : "radial-gradient(ellipse at 50% 50%, rgba(255, 24, 48, 0.30) 0%, rgba(220, 16, 38, 0.18) 45%, rgba(180, 10, 28, 0.05) 72%, transparent 100%)",
-            filter: isMobile ? "blur(24px)" : "blur(44px)",
-            opacity: 0.95,
-            transition: "all 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-            pointerEvents: "none",
-            zIndex: 1
-          }}
-        />
-
-        {/* ========================================================= */}
         {/* AUTHENTIC 16:10 SOLID UNIBODY TABLET (Real-World Ratio)   */}
-        {/* Single piece lifts on hover - ZERO separation             */}
         {/* ========================================================= */}
         <div
           style={{
@@ -114,16 +93,12 @@ export const RoomShowcase = ({
             width: "100%",
             aspectRatio: "16 / 10",
             background: "linear-gradient(180deg, #1E1F29 0%, #13141B 50%, #0A0B10 100%)",
-            borderRadius: isMobile ? "16px" : "26px",
-            padding: isMobile ? "6px" : "11px",
-            border: "1px solid rgba(255, 255, 255, 0.18)",
-            borderTop: "1px solid rgba(255, 255, 255, 0.30)",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.10)",
-            boxShadow: isHovered
-              ? "0 30px 80px -10px rgba(0, 0, 0, 0.98), 0 0 50px 8px rgba(229, 9, 20, 0.24), 0 0 100px 24px rgba(229, 9, 20, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.25)"
-              : "0 22px 60px -10px rgba(0, 0, 0, 0.95), 0 0 35px 5px rgba(229, 9, 20, 0.16), 0 0 75px 15px rgba(229, 9, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
-            transform: isHovered ? "translateY(-4px) scale(1.008)" : "translateY(0) scale(1)",
-            transition: "all 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+            borderRadius: isMobile ? "16px" : "24px",
+            padding: isMobile ? "6px" : "10px",
+            border: "1px solid rgba(255, 255, 255, 0.14)",
+            borderTop: "1px solid rgba(255, 255, 255, 0.24)",
+            boxShadow: "0 24px 60px -12px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+            transition: "border-color 200ms cubic-bezier(0.22, 1, 0.36, 1)",
             display: "flex",
             flexDirection: "column",
             boxSizing: "border-box"
@@ -337,9 +312,10 @@ export const RoomShowcase = ({
               }}
             >
               <img
-                src="/images/cinematic-room-preview.png"
+                src="/images/cinematic-room-preview.webp"
                 alt="WatchParty Live Movie Screening with Chat"
                 loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "auto",
@@ -406,42 +382,9 @@ export const RoomShowcase = ({
         <button
           onClick={openCreateModal}
           style={{
-            background: "linear-gradient(135deg, #FF1028 0%, #D4081E 100%)",
+            backgroundColor: "#E50914",
             color: "#FFFFFF",
             border: "none",
-            borderRadius: "8px",
-            padding: isMobile ? "12px 20px" : "12px 28px",
-            fontSize: "0.92rem",
-            fontWeight: "700",
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 6px 22px rgba(255, 16, 40, 0.35)",
-            transition: "all 0.2s ease",
-            width: isMobile ? "100%" : "auto"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateY(-1px)";
-            e.currentTarget.style.boxShadow = "0 8px 28px rgba(255, 16, 40, 0.45)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateY(0)";
-            e.currentTarget.style.boxShadow = "0 6px 22px rgba(255, 16, 40, 0.35)";
-          }}
-        >
-          <Play size={15} fill="#FFFFFF" />
-          <span>{isHinglish ? "Free Theater Room Banao" : "Create Free Theater Room"}</span>
-          <ArrowRight size={15} />
-        </button>
-
-        <button
-          onClick={openJoinModal}
-          style={{
-            background: "rgba(255, 255, 255, 0.04)",
-            color: "#FFFFFF",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
             borderRadius: "8px",
             padding: isMobile ? "12px 20px" : "12px 24px",
             fontSize: "0.92rem",
@@ -451,19 +394,50 @@ export const RoomShowcase = ({
             alignItems: "center",
             justifyContent: "center",
             gap: "8px",
-            transition: "all 0.2s ease",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+            transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
             width: isMobile ? "100%" : "auto"
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
+            e.currentTarget.style.backgroundColor = "#F6121D";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = "#E50914";
+          }}
+        >
+          <Play size={16} strokeWidth={1.5} fill="#FFFFFF" />
+          <span>{isHinglish ? "Free Theater Room Banao" : "Create Free Theater Room"}</span>
+          <ArrowRight size={16} strokeWidth={1.5} />
+        </button>
+
+        <button
+          onClick={openJoinModal}
+          style={{
+            backgroundColor: "rgba(255, 255, 255, 0.05)",
+            color: "#FFFFFF",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            borderRadius: "8px",
+            padding: isMobile ? "12px 20px" : "12px 24px",
+            fontSize: "0.92rem",
+            fontWeight: "500",
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
+            width: isMobile ? "100%" : "auto"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.09)";
             e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.2)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "rgba(255, 255, 255, 0.04)";
+            e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
             e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)";
           }}
         >
-          <Users size={15} color="rgba(255, 255, 255, 0.75)" />
+          <Users size={16} strokeWidth={1.5} color="rgba(255, 255, 255, 0.72)" />
           <span>{isHinglish ? "Room ID Se Join Karo" : "Join With Room ID"}</span>
         </button>
       </div>

@@ -77,7 +77,6 @@ export default function Terms() {
         authLoading={authLoading}
         signOut={signOut}
         openCreateModal={() => { window.location.href = "/room?action=create"; }}
-        isMobile={false}
       />
 
       <main style={{ flex: 1, paddingTop: "100px", paddingBottom: "90px" }}>
@@ -104,7 +103,7 @@ export default function Terms() {
                 className="font-heading"
                 style={{
                   fontSize: "clamp(2.4rem, 4.5vw, 3.4rem)",
-                  fontWeight: "900",
+                  fontWeight: "600",
                   letterSpacing: "-0.03em",
                   margin: 0,
                   lineHeight: 1.15
@@ -160,7 +159,7 @@ export default function Terms() {
                 padding: "22px 20px"
               }}
             >
-              <div style={{ fontSize: "0.78rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.4)", marginBottom: "14px" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "rgba(255,255,255,0.4)", marginBottom: "14px" }}>
                 Document Table of Contents
               </div>
               <nav style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -178,7 +177,7 @@ export default function Terms() {
                       padding: "7px 10px",
                       borderRadius: "6px",
                       cursor: "pointer",
-                      transition: "all 0.15s ease",
+                      transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                       lineHeight: 1.3
                     }}
                     onMouseEnter={(e) => {
@@ -206,7 +205,7 @@ export default function Terms() {
                 gap: "14px"
               }}
             >
-              <div style={{ fontSize: "0.78rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.4)" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "rgba(255,255,255,0.4)" }}>
                 Core Platform Boundaries
               </div>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "0.83rem", color: "rgba(255,255,255,0.7)" }}>
@@ -269,7 +268,7 @@ export default function Terms() {
           >
             {/* 1. Acceptance & Eligibility */}
             <section id="acceptance" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 1. Acceptance of Terms & Eligibility
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -291,7 +290,7 @@ export default function Terms() {
 
             {/* 2. Service Scope & Architecture */}
             <section id="service-scope" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 2. Service Scope & Non-Hosting Architecture
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -299,7 +298,7 @@ export default function Terms() {
               </p>
 
               <div style={{ background: "#0E0E12", borderLeft: "3px solid #FF1028", padding: "18px 22px", borderRadius: "0 8px 8px 0", margin: "20px 0" }}>
-                <div style={{ fontWeight: "800", color: "#FFFFFF", marginBottom: "6px", fontSize: "1.05rem" }}>
+                <div style={{ fontWeight: "600", color: "#FFFFFF", marginBottom: "6px", fontSize: "1.05rem" }}>
                   CRITICAL ARCHITECTURAL DISCLAIMER: WE DO NOT HOST CONTENT
                 </div>
                 <p style={{ margin: 0, fontSize: "0.92rem", color: "rgba(255, 255, 255, 0.85)" }}>
@@ -318,7 +317,7 @@ export default function Terms() {
 
             {/* 3. YouTube Platform Rules */}
             <section id="youtube-compliance" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 3. YouTube Platform Terms & API Compliance
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -361,7 +360,7 @@ export default function Terms() {
 
             {/* 4. Screen Share Rules */}
             <section id="screenshare-broadcasting" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 4. WebRTC Screen Sharing & Broadcaster Liability
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -392,7 +391,7 @@ export default function Terms() {
 
             {/* 5. Accounts & Google Identity */}
             <section id="user-accounts" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 5. User Accounts & Google Identity Security
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -407,7 +406,7 @@ export default function Terms() {
 
             {/* 6. Acceptable Use Policy */}
             <section id="acceptable-use" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 6. Acceptable Use Policy & Prohibited Conduct
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -467,7 +466,7 @@ export default function Terms() {
 
             {/* 7. Room Moderation */}
             <section id="room-moderation" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 7. Room Moderation, Host Authority & Room Lifecycle
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -489,7 +488,7 @@ export default function Terms() {
 
             {/* 8. Intellectual Property */}
             <section id="intellectual-property" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 8. Intellectual Property Rights & Software License
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -508,7 +507,7 @@ export default function Terms() {
 
             {/* 9. DMCA Copyright Policy */}
             <section id="dmca-policy" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 9. Digital Millennium Copyright Act (DMCA) & Takedown Policy
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -546,7 +545,7 @@ export default function Terms() {
 
             {/* 10. Warranty Disclaimers */}
             <section id="warranty-disclaimer" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 10. Disclaimer of Warranties
               </h2>
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
@@ -561,7 +560,7 @@ export default function Terms() {
 
             {/* 11. Limitation of Liability */}
             <section id="limitation-liability" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 11. Limitation of Liability
               </h2>
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
@@ -576,7 +575,7 @@ export default function Terms() {
 
             {/* 12. Indemnification */}
             <section id="indemnification" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 12. User Indemnification & Hold Harmless
               </h2>
               <p style={{ margin: 0 }}>
@@ -586,7 +585,7 @@ export default function Terms() {
 
             {/* 13. Dispute Resolution & Arbitration */}
             <section id="dispute-resolution" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 13. Dispute Resolution & Mandatory Binding Arbitration
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -607,7 +606,7 @@ export default function Terms() {
 
             {/* 14. Modifications & Legal Desk */}
             <section id="modifications-governing" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 14. Modifications, Severability & Legal Desk
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -628,7 +627,7 @@ export default function Terms() {
         </div>
       </main>
 
-      <Footer isMobile={false} />
+      <Footer />
 
       <style>{`
         @media (max-width: 960px) {

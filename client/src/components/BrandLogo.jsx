@@ -30,10 +30,11 @@ export const BrandLogo = ({
         }}
       >
         <img
-          src="/logo_symbol.png"
+          src="/logo_symbol.webp"
           alt="WatchParty Symbol"
           width={numSize}
           height={numSize}
+          decoding="async"
           style={{
             width: `${numSize}px`,
             height: `${numSize}px`,
@@ -61,9 +62,11 @@ export const BrandLogo = ({
         }}
       >
         <img
-          src="/logo_footer.png"
+          src="/logo_footer.webp"
           alt="WatchParty Logo"
           height={numSize}
+          loading="lazy"
+          decoding="async"
           style={{
             height: `${numSize}px`,
             width: "auto",
@@ -89,9 +92,11 @@ export const BrandLogo = ({
       }}
     >
       <img
-        src="/logo_navbar.png"
+        src="/logo_navbar.webp"
         alt="WatchParty Logo"
         height={numSize}
+        fetchPriority="high"
+        decoding="async"
         style={{
           height: `${numSize}px`,
           width: "auto",

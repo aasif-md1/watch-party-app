@@ -1,8 +1,19 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "../../components/BrandLogo";
 
-export const Footer = ({ onOpenInfoModal, isMobile }) => {
+export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
+  const [detectedMobile, setDetectedMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+  useEffect(() => {
+    if (isMobileProp !== undefined) return;
+    const onResize = () => setDetectedMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isMobileProp]);
+  const isMobile = isMobileProp !== undefined ? isMobileProp : detectedMobile;
+
   return (
     <footer
       style={{
@@ -77,7 +88,7 @@ export const Footer = ({ onOpenInfoModal, isMobile }) => {
           ))}
 
           {/* Social Icons */}
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginLeft: "6px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginLeft: isMobile ? "0" : "6px" }}>
             {/* GitHub */}
             <a
               href="https://github.com"

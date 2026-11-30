@@ -21,40 +21,37 @@ export const CtaBanner = ({
         style={{
           position: "relative",
           borderRadius: "16px",
-          backgroundImage: "url('/images/cta_clean_bg.jpg')",
+          backgroundImage: "url('/images/cta_clean_bg.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          padding: isMobile ? "36px 24px" : "44px 52px",
+          padding: isMobile ? "32px 20px" : "44px 48px",
           display: "flex",
           flexDirection: isMobile ? "column" : "row",
           alignItems: isMobile ? "flex-start" : "center",
           justifyContent: "space-between",
-          gap: isMobile ? "28px" : "36px",
-          boxShadow: "0 18px 50px rgba(184, 20, 31, 0.38)",
+          gap: isMobile ? "24px" : "36px",
           overflow: "hidden",
-          border: "1px solid rgba(255, 255, 255, 0.12)"
+          border: "1px solid rgba(255, 255, 255, 0.1)"
         }}
       >
         {/* Left Column: Eyebrow + Heading + Subtitle */}
         <div style={{ position: "relative", zIndex: 2, maxWidth: "640px" }}>
           <div
             style={{
-              color: "rgba(255, 255, 255, 0.85)",
-              fontSize: "0.78rem",
-              fontWeight: "800",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
+              color: "rgba(255, 255, 255, 0.78)",
+              fontSize: "0.84rem",
+              fontWeight: "500",
               marginBottom: "8px"
             }}
           >
-            {isHinglish ? "SAATH MEIN MOVIES DEKHNE KA WAQT" : "IT'S TIME TO WATCH TOGETHER"}
+            {isHinglish ? "Saath mein movies dekhein" : "Watch together"}
           </div>
 
           <h2
             className="font-heading"
             style={{
-              fontSize: isMobile ? "1.85rem" : "2.35rem",
-              fontWeight: "900",
+              fontSize: isMobile ? "1.75rem" : "2.2rem",
+              fontWeight: "600",
               color: "#FFFFFF",
               lineHeight: 1.12,
               margin: 0,
@@ -110,27 +107,24 @@ export const CtaBanner = ({
                 gap: "8px",
                 padding: "12px 26px",
                 borderRadius: "8px",
-                background: "#FFFFFF",
+                backgroundColor: "#FFFFFF",
                 border: "none",
                 color: "#990012",
-                fontSize: "0.96rem",
-                fontWeight: "800",
+                fontSize: "0.94rem",
+                fontWeight: "600",
                 cursor: "pointer",
-                boxShadow: "0 0 24px rgba(255, 255, 255, 0.45)",
-                transition: "all 0.15s ease",
+                transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                 width: isMobile ? "100%" : "auto",
                 whiteSpace: "nowrap"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 0 30px rgba(255, 255, 255, 0.65)";
+                e.currentTarget.style.backgroundColor = "#F3F4F6";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 0 24px rgba(255, 255, 255, 0.45)";
+                e.currentTarget.style.backgroundColor = "#FFFFFF";
               }}
             >
-              <Play size={15} fill="#990012" color="#990012" />
+              <Play size={16} strokeWidth={1.5} fill="#990012" color="#990012" />
               <span>Create Watch Room</span>
             </button>
 
@@ -145,29 +139,26 @@ export const CtaBanner = ({
                 gap: "8px",
                 padding: "12px 24px",
                 borderRadius: "8px",
-                background: "rgba(0, 0, 0, 0.28)",
-                border: "1px solid rgba(255, 255, 255, 0.35)",
+                backgroundColor: "rgba(0, 0, 0, 0.32)",
+                border: "1px solid rgba(255, 255, 255, 0.28)",
                 color: "#FFFFFF",
-                fontSize: "0.96rem",
-                fontWeight: "700",
+                fontSize: "0.94rem",
+                fontWeight: "500",
                 cursor: "pointer",
-                backdropFilter: "blur(6px)",
-                transition: "all 0.15s ease",
+                transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                 width: isMobile ? "100%" : "auto",
                 whiteSpace: "nowrap"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(0, 0, 0, 0.45)";
-                e.currentTarget.style.borderColor = "#FFFFFF";
-                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.backgroundColor = "rgba(0, 0, 0, 0.48)";
+                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.5)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(0, 0, 0, 0.28)";
-                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.35)";
-                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.backgroundColor = "rgba(0, 0, 0, 0.32)";
+                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.28)";
               }}
             >
-              <Users size={15} />
+              <Users size={16} strokeWidth={1.5} />
               <span>Join with Room ID</span>
             </button>
           </div>

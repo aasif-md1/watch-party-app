@@ -10,8 +10,19 @@ export const Navbar = ({
   signInWithGoogle,
   updateCustomName,
   openCreateModal,
-  isMobile
+  isMobile: isMobileProp
 }) => {
+  const [detectedMobile, setDetectedMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+  useEffect(() => {
+    if (isMobileProp !== undefined) return;
+    const onResize = () => setDetectedMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isMobileProp]);
+  const isMobile = isMobileProp !== undefined ? isMobileProp : detectedMobile;
+
   const auth = useAuth();
   const currentUser = user || auth.user;
   const handleSignOut = signOut || auth.signOut;
@@ -207,7 +218,7 @@ export const Navbar = ({
           left: 0,
           right: 0,
           zIndex: 50,
-          height: "72px",
+          height: isMobile ? "64px" : "72px",
           display: "flex",
           alignItems: "center",
           background: "#080809",
@@ -220,10 +231,12 @@ export const Navbar = ({
             maxWidth: "1440px",
             width: "100%",
             margin: "0 auto",
-            padding: isMobile ? "0 20px" : "0 36px",
+            padding: isMobile ? "0 16px" : "0 36px",
+            boxSizing: "border-box",
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
+            gap: "8px"
           }}
         >
           {/* Left: Custom Unique Brand Logo */}
@@ -231,10 +244,11 @@ export const Navbar = ({
           onClick={() => scrollToSection("home")}
           style={{
             cursor: "pointer",
-            userSelect: "none"
+            userSelect: "none",
+            flexShrink: 0
           }}
         >
-          <BrandLogo size={36} showText={true} />
+          <BrandLogo size={isMobile ? 28 : 36} showText={true} />
         </div>
 
         {/* Center Nav Links (Desktop) */}
@@ -460,25 +474,23 @@ export const Navbar = ({
               type="button"
               onClick={handleLoginClick}
               style={{
-                padding: isMobile ? "9px 20px" : "10px 24px",
-                background: "linear-gradient(135deg, #E50914 0%, #B80710 100%)",
+                padding: isMobile ? "7px 16px" : "9px 20px",
+                backgroundColor: "#E50914",
                 border: "none",
-                borderRadius: "30px",
+                borderRadius: "8px",
                 color: "#FFFFFF",
-                fontSize: "0.92rem",
-                fontWeight: "700",
+                fontSize: isMobile ? "0.85rem" : "0.90rem",
+                fontWeight: "600",
                 cursor: "pointer",
-                boxShadow: "0 4px 16px rgba(229, 9, 20, 0.35)",
-                transition: "background 0.2s ease, transform 0.15s ease",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+                transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                 whiteSpace: "nowrap"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#F6121D";
-                e.currentTarget.style.transform = "scale(1.02)";
+                e.currentTarget.style.backgroundColor = "#F6121D";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "linear-gradient(135deg, #E50914 0%, #B80710 100%)";
-                e.currentTarget.style.transform = "scale(1)";
+                e.currentTarget.style.backgroundColor = "#E50914";
               }}
             >
               Login
@@ -512,7 +524,7 @@ export const Navbar = ({
           <div
             style={{
               position: "absolute",
-              top: "72px",
+              top: "64px",
               left: 0,
               right: 0,
               background: "#0E0E12",

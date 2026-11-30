@@ -15,6 +15,7 @@ import {
   CheckCheck,
   Lock,
   X,
+  AlertCircle,
 } from "lucide-react";
 
 /* ──────────────────── Google Icon (from LoginModal) ──────────────────── */
@@ -355,7 +356,6 @@ const labelStyle = {
   display: "block",
   fontSize: "0.72rem",
   fontWeight: "700",
-  textTransform: "uppercase",
   letterSpacing: "0.06em",
   color: "rgba(255, 255, 255, 0.65)",
   marginBottom: "4px",
@@ -640,7 +640,7 @@ const RoomSetup = () => {
               fontSize: isMobile ? "0.78rem" : "0.85rem",
               fontWeight: "700",
               cursor: "pointer",
-              transition: "all 0.2s ease",
+              transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
               backdropFilter: "blur(8px)",
             }}
           >
@@ -691,7 +691,7 @@ const RoomSetup = () => {
           fontWeight: "600",
           cursor: "pointer",
           backdropFilter: "blur(12px)",
-          transition: "all 0.2s ease",
+          transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
         whileHover={{
           background: "rgba(255, 255, 255, 0.12)",
@@ -778,7 +778,7 @@ const RoomSetup = () => {
                       fontSize: isMobile ? "0.82rem" : "0.9rem",
                       fontWeight: "700",
                       cursor: "pointer",
-                      transition: "all 0.25s ease",
+                      transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
                       boxShadow: isActive
                         ? "0 4px 16px rgba(229, 9, 20, 0.35)"
                         : "none",
@@ -811,7 +811,7 @@ const RoomSetup = () => {
                     <h2
                       style={{
                         fontSize: isMobile ? "1.18rem" : "1.4rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         color: "#FFFFFF",
                         margin: isMobile ? "0 0 3px 0" : "0 0 6px 0",
                         fontFamily: "Inter, sans-serif",
@@ -890,7 +890,7 @@ const RoomSetup = () => {
                               margin: "5px 0 0 2px",
                             }}
                           >
-                            ⚠ {linkError}
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}><AlertCircle size={13} strokeWidth={1.5} /> {linkError}</span>
                           </p>
                         )}
                       </div>
@@ -927,7 +927,7 @@ const RoomSetup = () => {
                         borderRadius: isMobile ? "10px" : "12px",
                         color: "#FFFFFF",
                         fontSize: isMobile ? "0.92rem" : "1rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -974,10 +974,9 @@ const RoomSetup = () => {
                   <h3
                     style={{
                       fontSize: "1.6rem",
-                      fontWeight: "900",
+                      fontWeight: "600",
                       color: "#FFFFFF",
                       margin: "0 0 6px 0",
-                      textTransform: "uppercase",
                       fontFamily: "Inter, sans-serif",
                     }}
                   >
@@ -1009,7 +1008,6 @@ const RoomSetup = () => {
                         display: "block",
                         fontSize: "0.68rem",
                         letterSpacing: "0.1em",
-                        textTransform: "uppercase",
                         color: "rgba(255, 255, 255, 0.4)",
                         marginBottom: "6px",
                         fontWeight: "700",
@@ -1021,7 +1019,7 @@ const RoomSetup = () => {
                       style={{
                         fontFamily: "monospace",
                         fontSize: isMobile ? "1.05rem" : "1.2rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         color: "#E50914",
                         letterSpacing: "0.04em",
                         wordBreak: "break-all",
@@ -1060,7 +1058,7 @@ const RoomSetup = () => {
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
-                        transition: "all 0.2s ease",
+                        transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     >
                       {copied ? (
@@ -1089,7 +1087,7 @@ const RoomSetup = () => {
                         border: "none",
                         color: "#FFFFFF",
                         fontSize: "0.9rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -1139,7 +1137,7 @@ const RoomSetup = () => {
                     <h2
                       style={{
                         fontSize: isMobile ? "1.18rem" : "1.4rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         color: "#FFFFFF",
                         margin: isMobile ? "0 0 3px 0" : "0 0 6px 0",
                         fontFamily: "Inter, sans-serif",
@@ -1245,7 +1243,7 @@ const RoomSetup = () => {
                               margin: "5px 0 0 2px",
                             }}
                           >
-                            ⚠ {linkError}
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}><AlertCircle size={13} strokeWidth={1.5} /> {linkError}</span>
                           </p>
                         )}
                       </div>
@@ -1265,7 +1263,7 @@ const RoomSetup = () => {
                         borderRadius: isMobile ? "10px" : "12px",
                         color: "#FFFFFF",
                         fontSize: isMobile ? "0.92rem" : "1rem",
-                        fontWeight: "800",
+                        fontWeight: "600",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -1349,7 +1347,7 @@ const RoomSetup = () => {
               <h3
                 style={{
                   fontSize: isMobile ? "1.4rem" : "1.6rem",
-                  fontWeight: "900",
+                  fontWeight: "600",
                   color: "#FFFFFF",
                   margin: "0 0 8px 0",
                   fontFamily: "Inter, sans-serif",

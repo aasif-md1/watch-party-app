@@ -73,7 +73,6 @@ export default function Privacy() {
         authLoading={authLoading}
         signOut={signOut}
         openCreateModal={() => { window.location.href = "/room?action=create"; }}
-        isMobile={false}
       />
 
       <main style={{ flex: 1, paddingTop: "100px", paddingBottom: "90px" }}>
@@ -100,7 +99,7 @@ export default function Privacy() {
                 className="font-heading"
                 style={{
                   fontSize: "clamp(2.4rem, 4.5vw, 3.4rem)",
-                  fontWeight: "900",
+                  fontWeight: "600",
                   letterSpacing: "-0.03em",
                   margin: 0,
                   lineHeight: 1.15
@@ -156,7 +155,7 @@ export default function Privacy() {
                 padding: "22px 20px"
               }}
             >
-              <div style={{ fontSize: "0.78rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.4)", marginBottom: "14px" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "rgba(255,255,255,0.4)", marginBottom: "14px" }}>
                 Document Table of Contents
               </div>
               <nav style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -174,7 +173,7 @@ export default function Privacy() {
                       padding: "7px 10px",
                       borderRadius: "6px",
                       cursor: "pointer",
-                      transition: "all 0.15s ease",
+                      transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                       lineHeight: 1.3
                     }}
                     onMouseEnter={(e) => {
@@ -202,7 +201,7 @@ export default function Privacy() {
                 gap: "14px"
               }}
             >
-              <div style={{ fontSize: "0.78rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.4)" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "rgba(255,255,255,0.4)" }}>
                 Core Privacy Guarantees
               </div>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "0.83rem", color: "rgba(255,255,255,0.7)" }}>
@@ -265,7 +264,7 @@ export default function Privacy() {
           >
             {/* 1. Overview */}
             <section id="overview" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 1. Overview & Architectural Principles
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -283,7 +282,7 @@ export default function Privacy() {
 
             {/* 2. Information We Process */}
             <section id="data-collection" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 2. Information We Process & Collect
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -316,7 +315,7 @@ export default function Privacy() {
 
             {/* 3. YouTube API & Google Data */}
             <section id="youtube-compliance" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 3. YouTube API Services & Google Developer Compliance
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -339,7 +338,7 @@ export default function Privacy() {
 
             {/* 4. WebRTC Media & Screen Sharing */}
             <section id="webrtc-screenshare" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 4. WebRTC Media Streams & Screen Sharing Security
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -354,7 +353,7 @@ export default function Privacy() {
 
             {/* 5. Ephemeral Chat */}
             <section id="ephemeral-chat" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 5. Transient Chat & In-Memory Room Lifecycle
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -371,7 +370,7 @@ export default function Privacy() {
 
             {/* 6. LocalStorage & Cookies */}
             <section id="storage-cookies" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 6. Local Storage & Cookie Inventory
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -409,7 +408,7 @@ export default function Privacy() {
 
             {/* 7. Third-Party Service Providers */}
             <section id="third-parties" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 7. Third-Party Subprocessors & Infrastructure Partners
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -424,7 +423,7 @@ export default function Privacy() {
 
             {/* 8. Retention & Deletion */}
             <section id="retention-deletion" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 8. Data Retention & Deletion Procedures
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -437,7 +436,7 @@ export default function Privacy() {
 
             {/* 9. Global Rights */}
             <section id="user-rights" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 9. Global Privacy Rights (GDPR & CCPA/CPRA Compliance)
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -453,7 +452,7 @@ export default function Privacy() {
 
             {/* 10. Security Safeguards */}
             <section id="security-measures" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 10. Technical Security Safeguards
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -477,7 +476,7 @@ export default function Privacy() {
 
             {/* 11. Children's Privacy */}
             <section id="children-privacy" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 11. Children's Online Privacy (COPPA Compliance)
               </h2>
               <p style={{ margin: 0 }}>
@@ -487,7 +486,7 @@ export default function Privacy() {
 
             {/* 12. Contact Desk */}
             <section id="contact-desk" style={{ scrollMarginTop: "110px" }}>
-              <h2 style={{ fontSize: "1.55rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
+              <h2 style={{ fontSize: "1.55rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 16px 0", letterSpacing: "-0.01em" }}>
                 12. Privacy Compliance Desk & Contact
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
@@ -504,7 +503,7 @@ export default function Privacy() {
         </div>
       </main>
 
-      <Footer isMobile={false} />
+      <Footer />
 
       <style>{`
         @media (max-width: 960px) {

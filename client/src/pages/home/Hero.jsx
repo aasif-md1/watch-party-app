@@ -14,7 +14,7 @@ export const Hero = ({
           position: relative;
           margin-top: 72px;
           background-color: #0A0B0E;
-          background-image: url('/images/hero_perfect_canvas.jpg?v=2');
+          background-image: url('/images/hero_perfect_canvas.webp');
           background-repeat: no-repeat;
           background-position: right center;
           background-size: cover;
@@ -41,10 +41,10 @@ export const Hero = ({
         }
         .hero-title {
           font-size: clamp(2.4rem, 3.4vw, 3.5rem);
-          font-weight: 900;
-          line-height: 1.12;
+          font-weight: 600;
+          line-height: 1.08;
           margin: 0 0 18px 0;
-          letter-spacing: -0.03em;
+          letter-spacing: -0.025em;
         }
         .hero-desc {
           font-size: clamp(0.95rem, 1.15vw, 1.1rem);
@@ -114,61 +114,51 @@ export const Hero = ({
         /* Mobile & Small Tablets (<= 820px) */
         @media (max-width: 820px) {
           .hero-section {
+            margin-top: 64px;
             height: auto;
             min-height: auto;
             max-height: none;
-            padding: 36px 18px 44px;
-            background-position: center top;
+            padding: 32px 18px 36px;
+            background-position: 75% center;
             align-items: flex-start;
           }
           .hero-scrim {
-            background: linear-gradient(180deg, rgba(10, 11, 14, 0.95) 0%, rgba(10, 11, 14, 0.88) 50%, rgba(10, 11, 14, 0.97) 100%);
+            background: linear-gradient(180deg, rgba(10, 11, 14, 0.90) 0%, rgba(10, 11, 14, 0.84) 45%, rgba(10, 11, 14, 0.97) 100%);
           }
           .hero-content {
             max-width: 100%;
             text-align: center;
           }
           .hero-title {
-            font-size: clamp(2rem, 7vw, 2.5rem);
+            font-size: clamp(1.85rem, 7.5vw, 2.4rem);
+            margin-bottom: 14px;
           }
           .hero-desc {
             max-width: 100%;
-            margin: 0 auto 28px;
+            margin: 0 auto 24px;
             font-size: 0.92rem;
+            line-height: 1.55;
           }
           .hero-btn-row {
             justify-content: center;
+            gap: 12px;
+            margin-bottom: 26px;
           }
           .hero-btn-row button {
             width: 100% !important;
+            padding: 13px 20px !important;
+            font-size: 0.95rem !important;
           }
           .hero-trust-row {
             justify-content: center;
-            gap: 16px;
-            font-size: 0.84rem;
+            gap: 12px 18px;
+            font-size: 0.82rem;
           }
         }
       `}</style>
 
       {/* Dark Scrim protecting text from TV on all screens */}
       <div className="hero-scrim" aria-hidden="true" />
-
-      {/* Soft atmospheric ambient glow */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: "10%",
-          right: "15%",
-          width: "550px",
-          height: "550px",
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(229, 9, 20, 0.12) 0%, transparent 70%)",
-          filter: "blur(50px)",
-          pointerEvents: "none",
-          zIndex: 0
-        }}
-      />
 
       {/* Main Hero Container */}
       <div
@@ -189,10 +179,8 @@ export const Hero = ({
             <span
               style={{
                 display: "block",
-                background: "linear-gradient(90deg, #E50914 0%, #FF2233 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                paddingRight: "8px"
+                color: "#E50914",
+                paddingRight: isMobile ? "0px" : "8px"
               }}
             >
               {isHinglish ? "Doston Ke Saath Sab Kuch Stream Karein." : "Stream Anything with Friends."}
@@ -215,30 +203,26 @@ export const Hero = ({
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "11px",
-                padding: "14px 28px",
+                gap: "10px",
+                padding: "13px 26px",
                 borderRadius: "9px",
-                background: "linear-gradient(135deg, #E50914 0%, #B80710 100%)",
+                backgroundColor: "#E50914",
                 border: "none",
                 color: "#FFFFFF",
-                fontSize: "1rem",
-                fontWeight: "700",
+                fontSize: "0.96rem",
+                fontWeight: "600",
                 cursor: "pointer",
-                boxShadow: "0 4px 20px rgba(229, 9, 20, 0.45)",
-                transition: "all 0.15s ease"
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+                transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1)"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#F6121D";
-                e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 6px 24px rgba(229, 9, 20, 0.6)";
+                e.currentTarget.style.backgroundColor = "#F6121D";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "linear-gradient(135deg, #E50914 0%, #B80710 100%)";
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 4px 20px rgba(229, 9, 20, 0.45)";
+                e.currentTarget.style.backgroundColor = "#E50914";
               }}
             >
-              <Play size={17} fill="#FFFFFF" />
+              <Play size={16} strokeWidth={1.5} fill="#FFFFFF" />
               <span>Create Watch Room</span>
             </button>
 
@@ -249,46 +233,43 @@ export const Hero = ({
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "11px",
-                padding: "14px 26px",
+                gap: "10px",
+                padding: "13px 24px",
                 borderRadius: "9px",
-                background: "rgba(255, 255, 255, 0.06)",
-                border: "1px solid rgba(255, 255, 255, 0.25)",
+                backgroundColor: "rgba(255, 255, 255, 0.06)",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
                 color: "#FFFFFF",
-                fontSize: "1rem",
-                fontWeight: "600",
+                fontSize: "0.96rem",
+                fontWeight: "500",
                 cursor: "pointer",
-                backdropFilter: "blur(8px)",
-                transition: "all 0.15s ease"
+                transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255, 255, 255, 0.12)";
-                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.45)";
-                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.24)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(255, 255, 255, 0.06)";
-                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.25)";
-                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.06)";
+                e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.14)";
               }}
             >
-              <Users size={17} />
+              <Users size={16} strokeWidth={1.5} />
               <span>Join with Room ID</span>
             </button>
           </div>
 
           {/* Row of 3 Trust Badges */}
           <div className="hero-trust-row">
-            <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-              <Zap size={16} style={{ color: "#E50914" }} />
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <Zap size={16} strokeWidth={1.5} style={{ color: "rgba(255, 255, 255, 0.6)" }} />
               <span>No downloads</span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-              <Smartphone size={16} style={{ color: "#E50914" }} />
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <Smartphone size={16} strokeWidth={1.5} style={{ color: "rgba(255, 255, 255, 0.6)" }} />
               <span>Works on all devices</span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-              <Heart size={16} style={{ color: "#E50914" }} />
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <Heart size={16} strokeWidth={1.5} style={{ color: "rgba(255, 255, 255, 0.6)" }} />
               <span>100% free</span>
             </div>
           </div>

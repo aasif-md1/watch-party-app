@@ -103,7 +103,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
                       fontSize: "0.85rem",
                       fontWeight: "700",
                       cursor: "pointer",
-                      transition: "all 0.15s ease"
+                      transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                     }}
                   >
                     <Icon size={14} style={{ color: isActive ? "#E50914" : "inherit" }} />
@@ -146,7 +146,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
           >
             {activeTab === "about" && (
               <div>
-                <h3 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#FFFFFF", marginBottom: "12px" }}>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: "600", color: "#FFFFFF", marginBottom: "12px" }}>
                   About WatchParty
                 </h3>
                 <p style={{ marginBottom: "16px" }}>
@@ -166,7 +166,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
 
             {activeTab === "privacy" && (
               <div>
-                <h3 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#FFFFFF", marginBottom: "12px" }}>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: "600", color: "#FFFFFF", marginBottom: "12px" }}>
                   Privacy Policy
                 </h3>
                 <p style={{ marginBottom: "14px" }}>
@@ -197,7 +197,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
 
             {activeTab === "terms" && (
               <div>
-                <h3 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#FFFFFF", marginBottom: "12px" }}>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: "600", color: "#FFFFFF", marginBottom: "12px" }}>
                   Terms of Service
                 </h3>
                 <p style={{ marginBottom: "14px" }}>
@@ -214,7 +214,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
 
             {activeTab === "contact" && (
               <div>
-                <h3 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#FFFFFF", marginBottom: "8px" }}>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: "600", color: "#FFFFFF", marginBottom: "8px" }}>
                   Contact Us
                 </h3>
                 <p style={{ marginBottom: "18px", color: "rgba(255, 255, 255, 0.7)" }}>
@@ -238,7 +238,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
                 ) : (
                   <form onSubmit={handleContactSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <div>
-                      <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", textTransform: "uppercase", color: "rgba(255, 255, 255, 0.6)", marginBottom: "4px" }}>
+                      <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "rgba(255, 255, 255, 0.6)", marginBottom: "4px" }}>
                         Your Email
                       </label>
                       <input
@@ -260,7 +260,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
                       />
                     </div>
                     <div>
-                      <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", textTransform: "uppercase", color: "rgba(255, 255, 255, 0.6)", marginBottom: "4px" }}>
+                      <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "rgba(255, 255, 255, 0.6)", marginBottom: "4px" }}>
                         Message
                       </label>
                       <textarea

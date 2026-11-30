@@ -125,13 +125,11 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
             <span
               style={{
                 color: "#E50914",
-                fontSize: "0.78rem",
-                fontWeight: "800",
-                letterSpacing: "0.14em",
-                textTransform: "uppercase"
+                fontSize: "0.84rem",
+                fontWeight: "500"
               }}
             >
-              HOW IT WORKS
+              How it works
             </span>
             <span style={{ width: "24px", height: "2px", background: "#E50914", borderRadius: "1px" }} />
           </div>
@@ -140,11 +138,11 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
           <h2
             className="font-heading"
             style={{
-              fontSize: isMobile ? "1.9rem" : "2.45rem",
-              fontWeight: "900",
+              fontSize: isMobile ? "1.8rem" : "2.25rem",
+              fontWeight: "600",
               color: "#FFFFFF",
               margin: "0 0 8px 0",
-              letterSpacing: "-0.025em"
+              letterSpacing: "-0.02em"
             }}
           >
             {isHinglish ? "Shuru Karein Seconds Mein" : "Get Started in Seconds"}
@@ -243,11 +241,15 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
         }
         @media (max-width: 640px) {
           .hiw-steps-grid {
-            grid-template-columns: repeat(4, 220px) !important;
-            overflow-x: auto !important;
-            scroll-snap-type: x mandatory !important;
-            justify-content: flex-start !important;
-            -webkit-overflow-scrolling: touch !important;
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+            overflow-x: visible !important;
+            padding-bottom: 4px !important;
+          }
+          .hiw-step-card {
+            aspect-ratio: auto !important;
+            min-height: 126px !important;
+            padding: 20px 16px 18px 16px !important;
           }
         }
       `}</style>
@@ -268,53 +270,27 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
           return (
             <div
               key={`${mode}-${idx}`}
+              className="hiw-step-card"
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
               style={{
-                /* Warm charcoal from screenshot: rgb(28,25,24) to rgb(24,25,25) */
                 background: "linear-gradient(180deg, #1C1918 0%, #181919 100%)",
-                /* Barely-visible warm border: rgb(38,30,31) */
                 border: isHovered
-                  ? "1px solid rgba(229, 9, 20, 0.45)"
-                  : "1px solid #261E1F",
-                borderRadius: "10px",
-                padding: "0 14px 16px 14px",
+                  ? "1px solid rgba(255, 255, 255, 0.16)"
+                  : "1px solid rgba(255, 255, 255, 0.08)",
+                borderRadius: "12px",
+                padding: "0 16px 16px 16px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",
-                /* Landscape rectangle: 183w x 118h (slightly shrunk from bottom) */
                 aspectRatio: "183 / 118",
                 position: "relative",
                 overflow: "hidden",
                 scrollSnapAlign: "start",
-                /* 3D shadow dropping to near-black */
-                boxShadow: isHovered
-                  ? "0 18px 36px -6px rgba(0, 0, 0, 0.95), 0 8px 16px -4px rgba(229, 9, 20, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.06)"
-                  : "0 14px 28px -6px rgba(0, 0, 0, 0.9), 0 6px 12px -4px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
-                transform: isHovered ? "translateY(-3px)" : "translateY(0)",
-                transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
+                transition: "border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
               }}
             >
-              {/* Subtle red ambient glow for accent cards */}
-              {showRedNumber && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "-20px",
-                    right: "-20px",
-                    width: "55%",
-                    height: "50%",
-                    background: "radial-gradient(circle at 80% 20%, rgba(229, 9, 20, 0.12) 0%, rgba(180, 10, 20, 0.04) 50%, transparent 70%)",
-                    filter: "blur(12px)",
-                    pointerEvents: "none",
-                    zIndex: 0
-                  }}
-                />
-              )}
-
               {/* HUGE Number — spans ~65% of card height, top-right */}
-              {/* Red: rgb(71,21,24) = #471518 | Grey: rgb(40,40,40) = #282828 */}
               <span
                 style={{
                   position: "absolute",
@@ -324,11 +300,12 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
                   fontWeight: "400",
                   lineHeight: "0.85",
                   fontFamily: "'Bebas Neue', 'Inter', system-ui, sans-serif",
+                  fontVariantNumeric: "tabular-nums",
                   color: showRedNumber ? "#471518" : "#282828",
                   letterSpacing: "0em",
                   userSelect: "none",
                   pointerEvents: "none",
-                  transition: "color 0.2s ease",
+                  transition: "color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                   zIndex: 1
                 }}
               >

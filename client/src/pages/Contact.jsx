@@ -92,23 +92,22 @@ export default function Contact() {
         authLoading={authLoading}
         signOut={signOut}
         openCreateModal={() => { window.location.href = "/"; }}
-        isMobile={false}
       />
 
-      <main style={{ flex: 1, paddingTop: "110px", paddingBottom: "80px", maxWidth: "1440px", margin: "0 auto", width: "100%", paddingLeft: "36px", paddingRight: "36px" }}>
+      <main style={{ flex: 1, paddingTop: "100px", paddingBottom: "80px", maxWidth: "1440px", margin: "0 auto", width: "100%", paddingLeft: "clamp(16px, 4vw, 36px)", paddingRight: "clamp(16px, 4vw, 36px)", boxSizing: "border-box" }}>
         {/* Breadcrumb */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "rgba(255,255,255,0.5)", marginBottom: "32px" }}>
           <Link to="/" style={{ color: "rgba(255,255,255,0.7)", textDecoration: "none" }}>Home</Link>
-          <ChevronRight size={14} />
-          <span style={{ color: "#E50914", fontWeight: "600" }}>Contact Us</span>
+          <ChevronRight size={14} strokeWidth={1.5} />
+          <span style={{ color: "#E50914", fontWeight: "500" }}>Contact Us</span>
         </div>
 
         {/* Section Header */}
         <header style={{ marginBottom: "48px", maxWidth: "700px" }}>
 
-          <h1 className="font-heading" style={{ fontSize: "clamp(2.3rem, 4.5vw, 3.6rem)", fontWeight: "900", lineHeight: 1.1, margin: "0 0 16px 0", letterSpacing: "-0.02em" }}>
+          <h1 className="font-heading" style={{ fontSize: "clamp(2.1rem, 4.2vw, 3.4rem)", fontWeight: "600", lineHeight: 1.08, margin: "0 0 16px 0", letterSpacing: "-0.025em" }}>
             We'd Love to Hear<br />
-            <span style={{ background: "linear-gradient(90deg, #E50914 0%, #FF5A78 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <span style={{ color: "#E50914" }}>
               From You.
             </span>
           </h1>
@@ -155,7 +154,7 @@ export default function Contact() {
                 >
                   <CheckCircle size={32} />
                 </div>
-                <h3 style={{ fontSize: "1.5rem", fontWeight: "800", margin: "0 0 10px 0" }}>
+                <h3 style={{ fontSize: "1.5rem", fontWeight: "600", margin: "0 0 10px 0" }}>
                   Message Received!
                 </h3>
                 <p style={{ fontSize: "0.95rem", color: "rgba(255,255,255,0.7)", maxWidth: "400px", margin: "0 auto 28px" }}>
@@ -320,10 +319,10 @@ export default function Contact() {
                     borderRadius: "10px",
                     color: "#FFFFFF",
                     fontSize: "0.95rem",
-                    fontWeight: "800",
+                    fontWeight: "600",
                     cursor: isSubmitting ? "not-allowed" : "pointer",
                     boxShadow: "0 4px 18px rgba(229, 9, 20, 0.4)",
-                    transition: "all 0.2s ease",
+                    transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1)",
                     marginTop: "6px"
                   }}
                 >
@@ -387,7 +386,7 @@ export default function Contact() {
         </div>
       </main>
 
-      <Footer isMobile={false} />
+      <Footer />
     </div>
   );
 }

@@ -695,7 +695,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.12s ease;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .msg-action-btn:hover {
           color: #fff;
@@ -843,7 +843,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
           align-items: center;
           gap: 3px;
           cursor: pointer;
-          transition: all 0.12s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .reaction-badge:hover {
           background: rgba(255, 255, 255, 0.12);
@@ -966,7 +966,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s ease;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
           flex-shrink: 0;
         }
         .chatbox-send:disabled {

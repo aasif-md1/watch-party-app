@@ -91,13 +91,11 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
           <span
             style={{
               color: "#E50914",
-              fontSize: "0.78rem",
-              fontWeight: "800",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase"
+              fontSize: "0.84rem",
+              fontWeight: "500"
             }}
           >
-            FAQ
+            Questions
           </span>
           <span
             style={{
@@ -113,11 +111,11 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
         <h2
           className="font-heading"
           style={{
-            fontSize: isMobile ? "1.9rem" : "2.45rem",
-            fontWeight: "900",
+            fontSize: isMobile ? "1.8rem" : "2.25rem",
+            fontWeight: "600",
             color: "#FFFFFF",
             margin: "0 0 8px 0",
-            letterSpacing: "-0.025em"
+            letterSpacing: "-0.02em"
           }}
         >
           {isHinglish ? "Aksar Poochhe Jane Wale Sawaal" : "Frequently Asked Questions"}
@@ -158,12 +156,12 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
             <div
               key={idx}
               style={{
-                borderBottom: isLast ? "none" : "1px solid rgba(255, 255, 255, 0.07)",
+                borderBottom: isLast ? "none" : "1px solid rgba(255, 255, 255, 0.08)",
                 background: isOpen
-                  ? "linear-gradient(90deg, rgba(229, 9, 20, 0.09) 0%, rgba(18, 20, 28, 0.98) 100%)"
+                  ? "rgba(255, 255, 255, 0.025)"
                   : "transparent",
-                borderLeft: isOpen ? "4px solid #E50914" : "4px solid transparent",
-                transition: "all 0.22s ease"
+                borderLeft: isOpen ? "2px solid #E50914" : "2px solid transparent",
+                transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)"
               }}
             >
               {/* Question Row (Clickable) */}
@@ -172,7 +170,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
                 onClick={() => toggleItem(idx)}
                 style={{
                   width: "100%",
-                  padding: isMobile ? "18px 18px" : "24px 30px",
+                  padding: isMobile ? "16px 14px" : "24px 30px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -207,11 +205,11 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
                   <span
                     style={{
                       fontFamily: "monospace, Inter, sans-serif",
-                      fontSize: "0.88rem",
-                      fontWeight: "800",
-                      letterSpacing: "0.05em",
-                      color: isOpen ? "#E50914" : "rgba(255, 255, 255, 0.4)",
-                      transition: "color 0.2s ease",
+                      fontVariantNumeric: "tabular-nums",
+                      fontSize: "0.86rem",
+                      fontWeight: "500",
+                      color: isOpen ? "#E50914" : "rgba(255, 255, 255, 0.45)",
+                      transition: "color 150ms cubic-bezier(0.22, 1, 0.36, 1)",
                       flexShrink: 0
                     }}
                   >
@@ -221,11 +219,10 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
                   {/* Question Text */}
                   <span
                     style={{
-                      fontSize: isMobile ? "0.96rem" : "1.1rem",
-                      fontWeight: "700",
+                      fontSize: isMobile ? "0.96rem" : "1.06rem",
+                      fontWeight: "500",
                       color: "#FFFFFF",
-                      lineHeight: 1.35,
-                      letterSpacing: "-0.015em"
+                      lineHeight: 1.4
                     }}
                   >
                     {item.q}
@@ -258,7 +255,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
               {isOpen && (
                 <div
                   style={{
-                    padding: isMobile ? "0 18px 20px 48px" : "0 30px 24px 62px",
+                    padding: isMobile ? "0 16px 18px 16px" : "0 30px 24px 62px",
                     color: "rgba(255, 255, 255, 0.76)",
                     fontSize: isMobile ? "0.88rem" : "0.96rem",
                     lineHeight: 1.68

@@ -558,7 +558,7 @@ const StreamRoom = () => {
           padding: 4px 10px;
           border-radius: 6px;
           border: 1px solid rgba(255,255,255,0.08);
-          transition: all 0.2s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .room-members-indicator {
           display: flex;
@@ -723,7 +723,7 @@ const StreamRoom = () => {
           display: inline-flex;
           align-items: center;
           gap: 3px;
-          transition: all 0.15s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .popover-kick-btn:hover {
           background: rgba(239, 68, 68, 0.28);
@@ -772,7 +772,7 @@ const StreamRoom = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .btn-icon:hover { background: rgba(255,255,255,0.08); color: #f1f5f9; }
         .btn-icon.active { background: rgba(255,16,40,0.15); color: #FF1028; border-color: rgba(255,16,40,0.35); }
@@ -785,7 +785,7 @@ const StreamRoom = () => {
           font-size: 0.75rem;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .btn-leave:hover { background: rgba(239,68,68,0.1); }
 
@@ -837,7 +837,7 @@ const StreamRoom = () => {
           font-weight: 600;
           cursor: pointer;
           border-radius: 8px;
-          transition: all 0.2s;
+          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .sidebar-tab:hover { background: rgba(255,255,255,0.04); color: #f1f5f9; }
         .sidebar-tab.active { background: rgba(255,16,40,0.12); color: #FF1028; border: 1px solid rgba(255,16,40,0.25); }

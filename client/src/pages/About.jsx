@@ -84,7 +84,6 @@ export default function About() {
         authLoading={authLoading}
         signOut={signOut}
         openCreateModal={() => { window.location.href = "/room?action=create"; }}
-        isMobile={false}
       />
 
       <main style={{ flex: 1, paddingTop: "105px", paddingBottom: "90px" }}>
@@ -109,15 +108,15 @@ export default function About() {
               <h1
                 className="font-heading"
                 style={{
-                  fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)",
-                  fontWeight: "900",
-                  lineHeight: 1.12,
-                  letterSpacing: "-0.03em",
+                  fontSize: "clamp(2.2rem, 4.2vw, 3.4rem)",
+                  fontWeight: "600",
+                  lineHeight: 1.08,
+                  letterSpacing: "-0.025em",
                   margin: "0 0 20px 0"
                 }}
               >
                 Engineered for Shared Moments,{" "}
-                <span style={{ background: "linear-gradient(90deg, #FF1028 0%, #FF5A78 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                <span style={{ color: "#E50914" }}>
                   Anywhere on the Web.
                 </span>
               </h1>
@@ -134,8 +133,8 @@ export default function About() {
 
           {/* Real Architectural Specs Strip */}
           <section style={{ marginBottom: "68px" }}>
-            <div style={{ fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.4)", marginBottom: "16px" }}>
-              Core Technical Foundation
+            <div style={{ fontSize: "0.84rem", fontWeight: "500", color: "rgba(255,255,255,0.48)", marginBottom: "16px" }}>
+              Core technical foundation
             </div>
             <div
               style={{
@@ -186,10 +185,10 @@ export default function About() {
           {/* The Real Problem We Solved (Honest Comparison) */}
           <section style={{ marginBottom: "80px" }}>
             <div style={{ marginBottom: "32px", maxWidth: "800px" }}>
-              <div style={{ fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "#FF1028", marginBottom: "8px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: "700", color: "#FF1028", marginBottom: "8px" }}>
                 Why We Built It
               </div>
-              <h2 className="font-heading" style={{ fontSize: "2.1rem", fontWeight: "800", margin: "0 0 12px 0", letterSpacing: "-0.02em" }}>
+              <h2 className="font-heading" style={{ fontSize: "2.1rem", fontWeight: "600", margin: "0 0 12px 0", letterSpacing: "-0.02em" }}>
                 The Real Problems with Other Solutions
               </h2>
               <p style={{ fontSize: "1rem", color: "rgba(255,255,255,0.65)", margin: 0, lineHeight: 1.6 }}>
@@ -218,7 +217,7 @@ export default function About() {
                   }}
                 >
                   <div>
-                    <h3 style={{ fontSize: "1.25rem", fontWeight: "800", color: "#FFFFFF", margin: "0 0 4px 0" }}>
+                    <h3 style={{ fontSize: "1.25rem", fontWeight: "600", color: "#FFFFFF", margin: "0 0 4px 0" }}>
                       {prob.title}
                     </h3>
                     <div style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.45)", fontWeight: "600" }}>
@@ -227,7 +226,7 @@ export default function About() {
                   </div>
 
                   <div style={{ background: "rgba(255, 255, 255, 0.03)", borderLeft: "3px solid #FF5252", padding: "14px 16px", borderRadius: "0 8px 8px 0" }}>
-                    <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#FF5252", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                    <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#FF5252", marginBottom: "4px" }}>
                       Common Problem
                     </div>
                     <p style={{ margin: 0, fontSize: "0.88rem", color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>
@@ -236,7 +235,7 @@ export default function About() {
                   </div>
 
                   <div style={{ background: "rgba(34, 197, 94, 0.05)", borderLeft: "3px solid #22c55e", padding: "14px 16px", borderRadius: "0 8px 8px 0" }}>
-                    <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#22c55e", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                    <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#22c55e", marginBottom: "4px" }}>
                       WatchParty Architecture
                     </div>
                     <p style={{ margin: 0, fontSize: "0.88rem", color: "rgba(255,255,255,0.82)", lineHeight: 1.55 }}>
@@ -251,10 +250,10 @@ export default function About() {
           {/* Under The Hood: How It Actually Works */}
           <section style={{ marginBottom: "80px" }}>
             <div style={{ marginBottom: "36px", maxWidth: "860px" }}>
-              <div style={{ fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "#FF1028", marginBottom: "8px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: "700", color: "#FF1028", marginBottom: "8px" }}>
                 Deep Dive
               </div>
-              <h2 className="font-heading" style={{ fontSize: "2.1rem", fontWeight: "800", margin: "0 0 12px 0", letterSpacing: "-0.02em" }}>
+              <h2 className="font-heading" style={{ fontSize: "2.1rem", fontWeight: "600", margin: "0 0 12px 0", letterSpacing: "-0.02em" }}>
                 How Playback Synchronization Actually Works
               </h2>
               <p style={{ fontSize: "1rem", color: "rgba(255,255,255,0.65)", margin: 0, lineHeight: 1.6 }}>
@@ -267,7 +266,7 @@ export default function About() {
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", padding: "28px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", color: "#FF1028" }}>
                   <Radio size={20} />
-                  <span style={{ fontWeight: "800", fontSize: "1.15rem", color: "#FFFFFF" }}>1. WebSocket Event Protocol</span>
+                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>1. WebSocket Event Protocol</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: 0 }}>
                   Whenever a participant pauses, resumes, or skips to an epic moment, that exact command is instantly broadcast to all room members in milliseconds over bi-directional WebSocket connections, keeping everyone locked in the exact same frame.
@@ -278,7 +277,7 @@ export default function About() {
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", padding: "28px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", color: "#FF1028" }}>
                   <Cpu size={20} />
-                  <span style={{ fontWeight: "800", fontSize: "1.15rem", color: "#FFFFFF" }}>2. Smart Drift Compensation</span>
+                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>2. Smart Drift Compensation</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: "0 0 14px 0" }}>
                   Natural internet jitter causes tiny millisecond differences between viewers. A naive sync app would constantly force <code style={{ color: "#FF1028" }}>seekTo()</code>, causing unbearable audio stutter.
@@ -295,7 +294,7 @@ export default function About() {
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", padding: "28px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", color: "#FF1028" }}>
                   <Tv size={20} />
-                  <span style={{ fontWeight: "800", fontSize: "1.15rem", color: "#FFFFFF" }}>3. Dual-Engine Viewing Architecture</span>
+                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>3. Dual-Engine Viewing Architecture</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: "0 0 12px 0" }}>
                   WatchParty supports two completely distinct media synchronization modes:
@@ -310,7 +309,7 @@ export default function About() {
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", padding: "28px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", color: "#FF1028" }}>
                   <Shield size={20} />
-                  <span style={{ fontWeight: "800", fontSize: "1.15rem", color: "#FFFFFF" }}>4. Zero-Storage Ephemeral Rooms</span>
+                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>4. Zero-Storage Ephemeral Rooms</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: "0 0 12px 0" }}>
                   Unlike messaging apps or social networks, WatchParty is built on ephemeral architecture:
@@ -335,10 +334,10 @@ export default function About() {
                 padding: "36px 40px"
               }}
             >
-              <div style={{ fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.08em", color: "#FF1028", marginBottom: "8px" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: "700", color: "#FF1028", marginBottom: "8px" }}>
                 Our Guiding Commitments
               </div>
-              <h3 className="font-heading" style={{ fontSize: "1.8rem", fontWeight: "800", margin: "0 0 24px 0" }}>
+              <h3 className="font-heading" style={{ fontSize: "1.8rem", fontWeight: "600", margin: "0 0 24px 0" }}>
                 What WatchParty Will Always Stand For
               </h3>
 
@@ -389,7 +388,7 @@ export default function About() {
             }}
           >
             <div style={{ maxWidth: "640px" }}>
-              <h3 className="font-heading" style={{ fontSize: "1.9rem", fontWeight: "900", margin: "0 0 10px 0" }}>
+              <h3 className="font-heading" style={{ fontSize: "1.9rem", fontWeight: "600", margin: "0 0 10px 0" }}>
                 Ready to Watch Together?
               </h3>
               <p style={{ fontSize: "0.98rem", color: "rgba(255,255,255,0.75)", margin: 0, lineHeight: 1.6 }}>
@@ -409,10 +408,10 @@ export default function About() {
                   background: "#FF1028",
                   color: "#FFFFFF",
                   fontSize: "0.95rem",
-                  fontWeight: "800",
+                  fontWeight: "600",
                   textDecoration: "none",
                   boxShadow: "0 6px 20px rgba(255, 16, 40, 0.35)",
-                  transition: "all 0.15s ease"
+                  transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                 }}
               >
                 <span>Create a Watch Room</span>
@@ -432,7 +431,7 @@ export default function About() {
                   fontSize: "0.95rem",
                   fontWeight: "700",
                   textDecoration: "none",
-                  transition: "all 0.15s ease"
+                  transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                 }}
               >
                 <span>Join with Room ID</span>
@@ -443,7 +442,7 @@ export default function About() {
         </div>
       </main>
 
-      <Footer isMobile={false} />
+      <Footer />
 
       <style>{`
         @media (max-width: 900px) {

@@ -4,28 +4,28 @@ import { RefreshCw, MessageSquare, Users, ShieldCheck } from "lucide-react";
 export const FeatureGrid = ({ isHinglish, isMobile }) => {
   const features = [
     {
-      icon: <RefreshCw size={18} />,
+      icon: <RefreshCw size={16} strokeWidth={1.5} />,
       title: isHinglish ? "Synchronized Playback" : "Synchronized Playback",
       desc: isHinglish
         ? "Play, pause, ya seek karo — sabhi doston ka sync hamesha perfect rehta hai."
         : "Play, pause, or seek — everyone stays in sync."
     },
     {
-      icon: <MessageSquare size={18} />,
+      icon: <MessageSquare size={16} strokeWidth={1.5} />,
       title: isHinglish ? "Live Chat" : "Live Chat",
       desc: isHinglish
         ? "Video dekhte waqt apne reactions, thoughts aur memes real-time share karo."
         : "Share reactions, thoughts, and memes in real time."
     },
     {
-      icon: <Users size={18} />,
+      icon: <Users size={16} strokeWidth={1.5} />,
       title: isHinglish ? "Private Rooms" : "Private Rooms",
       desc: isHinglish
         ? "Apna unique room create karo aur doston ko link bhej kar invite karo."
         : "Create a room with a unique ID and invite your friends."
     },
     {
-      icon: <ShieldCheck size={18} />,
+      icon: <ShieldCheck size={16} strokeWidth={1.5} />,
       title: isHinglish ? "Safe & Secure" : "Safe & Secure",
       desc: isHinglish
         ? "Google Sign-In ke saath personalized aur secure watch party experience."
@@ -69,37 +69,36 @@ export const FeatureGrid = ({ isHinglish, isMobile }) => {
             key={idx}
             style={{
               background: "#111318",
-              border: "1px solid rgba(255, 255, 255, 0.07)",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
               borderRadius: "12px",
-              padding: "22px 18px",
+              padding: "20px",
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
               gap: "16px",
-              transition: "border-color 0.2s ease, transform 0.2s ease",
-              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.4)"
+              transition: "border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "rgba(229, 9, 20, 0.4)";
-              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.16)";
+              e.currentTarget.style.backgroundColor = "#16181F";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.07)";
-              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
+              e.currentTarget.style.backgroundColor = "#111318";
             }}
           >
-            {/* Circular Red-Tinted Badge with Icon on the Left */}
+            {/* Quiet Icon Container */}
             <div
               style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: "50%",
-                background: "rgba(229, 9, 20, 0.12)",
-                border: "1px solid rgba(229, 9, 20, 0.25)",
+                width: "40px",
+                height: "40px",
+                borderRadius: "10px",
+                background: "rgba(255, 255, 255, 0.04)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#E50914",
+                color: "rgba(255, 255, 255, 0.72)",
                 flexShrink: 0
               }}
             >
@@ -111,11 +110,10 @@ export const FeatureGrid = ({ isHinglish, isMobile }) => {
               <h3
                 style={{
                   fontSize: "0.96rem",
-                  fontWeight: "800",
+                  fontWeight: "600",
                   color: "#FFFFFF",
                   margin: "0 0 4px 0",
-                  letterSpacing: "-0.01em",
-                  lineHeight: 1.2
+                  lineHeight: 1.25
                 }}
               >
                 {feat.title}
