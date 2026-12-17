@@ -84,14 +84,6 @@ WatchParty brings the magic of co-watching to the web without needing third-part
 
 ---
 
-## Local environment
-
-On a fresh clone, copy `client/.env.example` to `client/.env` and `server/.env.example` to `server/.env`. Fill in the Firebase web app settings in `client/.env`. Vite exposes `VITE_*` values to the browser, so keep private keys and long-lived secrets out of these variables.
-
-For deployments, configure the client variables in the build environment. Git ignores local `.env` files.
-
----
-
 ## 🔒 Privacy & Security
 
 * **No Extension Permissions**: Runs entirely in sandboxed browser tabs without requiring intrusive browser extension access.
