@@ -9,42 +9,13 @@ import { MessageSquare, Video, ScreenShare, Users, UserMinus, Crown } from "luci
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 
-const ICE_SERVERS = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-    {
-      urls: "turn:free.expressturn.com:3478",
-      username: import.meta.env.VITE_TURN_USERNAME,
-      credential: import.meta.env.VITE_TURN_CREDENTIAL,
-    },
-  ],
-};
+import { useScreenViewer } from "../hooks/useScreenViewer";
+import { useScreenPresenter } from "../hooks/useScreenPresenter";
+import ScreenPlayback from "../components/ScreenPlayback";
 
 const isIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-const optimizeSenderParams = async (pc) => {
-  const senders = pc.getSenders();
-  for (const sender of senders) {
-    if (sender.track?.kind === "video") {
-      try {
-        const params = sender.getParameters();
-        if (!params.encodings || params.encodings.length === 0) {
-          params.encodings = [{}];
-        }
-        params.encodings[0].maxBitrate = 3_500_000;
-        params.encodings[0].maxFramerate = 30;
-        params.encodings[0].scaleResolutionDownBy = 1;
-        params.degradationPreference = "maintain-resolution";
-        await sender.setParameters(params);
-      } catch (e) {
-        console.warn("Could not set sender params:", e);
-      }
-    }
-  }
-};
 
 const ScreenShareRoom = () => {
   const { roomId } = useParams();
@@ -72,7 +43,7 @@ const ScreenShareRoom = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [isIOSDevice, setIsIOSDevice] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
-  const [remoteStream, setRemoteStream] = useState(null);
+  const { stream: remoteStream, status, watch, stop: stopViewing, retry } = useScreenViewer(socket, roomId);
   const [isPresenter, setIsPresenter] = useState(false);
   const [shareError, setShareError] = useState("");
   const [activeTab, setActiveTab] = useState("chat");
@@ -92,12 +63,8 @@ const ScreenShareRoom = () => {
   );
 
   const localStreamRef = useRef(null);
-  const remoteVideoRef = useRef(null);
   const isPresenterRef = useRef(false);
-  const peerConnectionsRef = useRef(new Map());
-  const presenterIceQueues = useRef(new Map());
-  const viewerPcRef = useRef(null);
-  const viewerIceQueue = useRef([]);
+  const { closePeers, prunePeers } = useScreenPresenter(socket, roomId, localStreamRef);
   const chatToastTimer = useRef(null);
   const dropdownRef = useRef(null);
 
@@ -197,15 +164,15 @@ const ScreenShareRoom = () => {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
     }
-    peerConnectionsRef.current.forEach((pc) => pc.close());
-    peerConnectionsRef.current.clear();
-    presenterIceQueues.current.clear();
+    closePeers();
     if (isPresenterRef.current) {
       socket.emit("stop_screen_share", { room: roomId, userId });
     }
+    isPresenterRef.current = false;
+    setShareError("");
     setIsSharing(false);
     setIsPresenter(false);
-  }, [socket, roomId, userId]);
+  }, [socket, roomId, userId, closePeers]);
 
   // Join room & socket events
   useEffect(() => {
@@ -221,16 +188,23 @@ const ScreenShareRoom = () => {
       isHost: isHostInitial,
     };
 
-    socket.emit("join_room", joinPayload);
+    const handleShareStarted = ({ presenterId }) => {
+      if (!presenterId || presenterId === socket.id || localStreamRef.current) return;
+      setIsSharing(true);
+      setIsPresenter(false);
+      watch(presenterId);
+    };
+
+    const handleShareStopped = () => {
+      stopViewing();
+      if (!localStreamRef.current) setIsSharing(false);
+    };
 
     const handleRoomState = (state) => {
       setConnectionStatus("connected");
       if (state.hostId) setHostId(state.hostId);
-      if (state.isScreenSharing && state.presenterId !== socket.id) {
-        setIsSharing(true);
-        setIsPresenter(false);
-        socket.emit("request_screen_share", { room: roomId });
-      }
+      if (state.isScreenSharing) handleShareStarted(state);
+      else handleShareStopped();
     };
 
     const handleConnect = () => {
@@ -243,8 +217,6 @@ const ScreenShareRoom = () => {
         localStreamRef.current.getVideoTracks().some((t) => t.readyState === "live")
       ) {
         socket.emit("start_screen_share", { room: roomId, userId });
-      } else if (!isPresenterRef.current) {
-        socket.emit("request_screen_share", { room: roomId });
       }
     };
 
@@ -252,7 +224,10 @@ const ScreenShareRoom = () => {
 
     const handleRoomUsers = ({ count, users, hostId: hId }) => {
       if (typeof count === "number") setMemberCount(count);
-      if (Array.isArray(users)) setRoomUsers(users);
+      if (Array.isArray(users)) {
+        setRoomUsers(users);
+        prunePeers(users);
+      }
       if (hId) setHostId(hId);
     };
 
@@ -269,9 +244,13 @@ const ScreenShareRoom = () => {
     socket.on("member_count_update", (count) => setMemberCount(count));
     socket.on("kicked_from_room", handleKicked);
 
-    if (socket.connected) setConnectionStatus("connected");
+    socket.on("screen_share_started", handleShareStarted);
+    socket.on("screen_share_stopped", handleShareStopped);
+    if (socket.connected) handleConnect();
 
     return () => {
+      socket.off("screen_share_started", handleShareStarted);
+      socket.off("screen_share_stopped", handleShareStopped);
       socket.off("room_state", handleRoomState);
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
@@ -280,196 +259,7 @@ const ScreenShareRoom = () => {
       socket.off("kicked_from_room", handleKicked);
       stopSharing();
     };
-  }, [socket, roomId, username, userId, navigate, stopSharing]);
-
-  // Presenter handling viewers
-  useEffect(() => {
-    const handleViewerJoined = async ({ viewerId }) => {
-      if (!localStreamRef.current) return;
-
-      if (peerConnectionsRef.current.has(viewerId)) {
-        peerConnectionsRef.current.get(viewerId).close();
-        peerConnectionsRef.current.delete(viewerId);
-      }
-      presenterIceQueues.current.set(viewerId, []);
-
-      const pc = new RTCPeerConnection(ICE_SERVERS);
-      peerConnectionsRef.current.set(viewerId, pc);
-
-      localStreamRef.current.getTracks().forEach((track) => {
-        pc.addTrack(track, localStreamRef.current);
-      });
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit("screen_ice_candidate", { to: viewerId, candidate: event.candidate, room: roomId });
-        }
-      };
-
-      pc.oniceconnectionstatechange = () => {
-        if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "disconnected") {
-          console.warn(`Viewer ${viewerId} connection state: ${pc.iceConnectionState}`);
-        }
-      };
-
-      try {
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await optimizeSenderParams(pc);
-        socket.emit("screen_share_offer", { to: viewerId, offer: pc.localDescription, room: roomId });
-      } catch (err) {
-        console.error("Error creating presenter offer for viewer:", err);
-      }
-    };
-
-    const handleAnswer = async ({ from, answer }) => {
-      const pc = peerConnectionsRef.current.get(from);
-      if (pc) {
-        try {
-          await pc.setRemoteDescription(new RTCSessionDescription(answer));
-          const q = presenterIceQueues.current.get(from) || [];
-          while (q.length > 0) {
-            const candidate = q.shift();
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(candidate));
-            } catch (e) {}
-          }
-        } catch (e) {
-          console.error("Presenter setRemoteDescription error:", e);
-        }
-      }
-    };
-
-    const handleIce = async ({ from, candidate }) => {
-      if (!candidate) return;
-      const pc = peerConnectionsRef.current.get(from);
-      if (pc && pc.remoteDescription) {
-        try {
-          await pc.addIceCandidate(new RTCIceCandidate(candidate));
-        } catch (e) {
-          console.warn("Presenter addIceCandidate error:", e);
-        }
-      } else if (pc) {
-        let q = presenterIceQueues.current.get(from);
-        if (!q) {
-          q = [];
-          presenterIceQueues.current.set(from, q);
-        }
-        q.push(candidate);
-      }
-    };
-
-    const handleStopped = () => {
-      setRemoteStream(null);
-      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
-      setIsSharing(false);
-    };
-
-    socket.on("viewer_joined", handleViewerJoined);
-    socket.on("screen_share_answer", handleAnswer);
-    socket.on("screen_ice_candidate", handleIce);
-    socket.on("screen_share_stopped", handleStopped);
-
-    return () => {
-      socket.off("viewer_joined", handleViewerJoined);
-      socket.off("screen_share_answer", handleAnswer);
-      socket.off("screen_ice_candidate", handleIce);
-      socket.off("screen_share_stopped", handleStopped);
-    };
-  }, [socket, roomId]);
-
-  // Viewer handling stream
-  useEffect(() => {
-    const handleShareStarted = ({ presenterId }) => {
-      if (presenterId !== socket.id) {
-        setIsSharing(true);
-        setIsPresenter(false);
-        socket.emit("request_screen_share", { room: roomId });
-      }
-    };
-
-    const handleShareStopped = () => {
-      setIsSharing(false);
-      setIsPresenter(false);
-      setRemoteStream(null);
-      if (viewerPcRef.current) {
-        viewerPcRef.current.close();
-        viewerPcRef.current = null;
-      }
-      viewerIceQueue.current = [];
-    };
-
-    const handleOffer = async ({ from, offer }) => {
-      if (viewerPcRef.current) {
-        viewerPcRef.current.close();
-      }
-      viewerIceQueue.current = [];
-
-      const pc = new RTCPeerConnection(ICE_SERVERS);
-      viewerPcRef.current = pc;
-
-      pc.ontrack = (event) => {
-        if (event.streams && event.streams[0]) {
-          setRemoteStream(event.streams[0]);
-        } else if (event.track) {
-          setRemoteStream(new MediaStream([event.track]));
-        }
-      };
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit("screen_ice_candidate", { to: from, candidate: event.candidate, room: roomId });
-        }
-      };
-
-      pc.oniceconnectionstatechange = () => {
-        if (pc.iceConnectionState === "failed") {
-          socket.emit("request_screen_share", { room: roomId });
-        }
-      };
-
-      try {
-        await pc.setRemoteDescription(new RTCSessionDescription(offer));
-        while (viewerIceQueue.current.length > 0) {
-          const cand = viewerIceQueue.current.shift();
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(cand));
-          } catch (e) {}
-        }
-
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit("screen_share_answer", { to: from, answer: pc.localDescription, room: roomId });
-      } catch (err) {
-        console.error("Viewer handleOffer error:", err);
-      }
-    };
-
-    const handleIce = async ({ from, candidate }) => {
-      if (!candidate) return;
-      if (viewerPcRef.current && viewerPcRef.current.remoteDescription) {
-        try {
-          await viewerPcRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-        } catch (e) {
-          console.warn("Viewer addIceCandidate error:", e);
-        }
-      } else {
-        viewerIceQueue.current.push(candidate);
-      }
-    };
-
-    socket.on("screen_share_started", handleShareStarted);
-    socket.on("screen_share_stopped", handleShareStopped);
-    socket.on("screen_share_offer", handleOffer);
-    socket.on("screen_ice_candidate", handleIce);
-
-    return () => {
-      socket.off("screen_share_started", handleShareStarted);
-      socket.off("screen_share_stopped", handleShareStopped);
-      socket.off("screen_share_offer", handleOffer);
-      socket.off("screen_ice_candidate", handleIce);
-    };
-  }, [socket, roomId]);
+  }, [socket, roomId, username, userId, navigate, stopSharing, watch, stopViewing, prunePeers]);
 
   const startSharing = async () => {
     const isMobileDevice =
@@ -491,6 +281,7 @@ const ScreenShareRoom = () => {
           height: { ideal: 1080, max: 1080 },
           frameRate: { ideal: 30, max: 30 },
         },
+        systemAudio: "include",
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
@@ -506,7 +297,12 @@ const ScreenShareRoom = () => {
         }
       });
 
+      if (!stream.getAudioTracks().length) {
+        setShareError("Sharing without sound. To include audio, share a browser tab and enable Share tab audio.");
+      }
+      stopViewing();
       localStreamRef.current = stream;
+      isPresenterRef.current = true;
       setIsSharing(true);
       setIsPresenter(true);
       socket.emit("start_screen_share", { room: roomId, userId });
@@ -529,8 +325,6 @@ const ScreenShareRoom = () => {
       requesterUserId: userId,
     });
   };
-
-  const hasStream = isPresenter ? !!localStreamRef.current && isSharing : !!remoteStream;
 
   return (
     <div className="screen-room-root">
@@ -737,20 +531,14 @@ const ScreenShareRoom = () => {
                 className="main-video"
               />
             )}
-            {!isPresenter && remoteStream && (
-              <video
-                ref={(el) => {
-                  remoteVideoRef.current = el;
-                  if (el && remoteStream && el.srcObject !== remoteStream) {
-                    el.srcObject = remoteStream;
-                  }
-                }}
-                autoPlay
-                playsInline
-                className="main-video"
-              />
+            {!isPresenter && remoteStream && <ScreenPlayback stream={remoteStream} />}
+            {!isPresenter && isSharing && status && (
+              <div className="screen-status" role="status">
+                <span>{status}</span>
+                <button className="btn-share" onClick={retry} disabled={connectionStatus !== "connected"}>Retry</button>
+              </div>
             )}
-            {!hasStream && (
+            {!isSharing && (
               <div className="empty-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5">
                   <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
@@ -765,7 +553,7 @@ const ScreenShareRoom = () => {
                 </p>
               </div>
             )}
-            {isSharing && (
+            {isSharing && (isPresenter || (remoteStream && !status)) && (
               <div className="live-badge">
                 <span className="live-dot" />
                 LIVE
@@ -1174,6 +962,32 @@ const ScreenShareRoom = () => {
           align-items: center;
           justify-content: center;
           border: 1px solid rgba(255,255,255,0.04);
+        }
+        .screen-status {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 16px;
+          text-align: center;
+          background: rgba(10, 10, 14, 0.85);
+          color: white;
+        }
+        .playback-action {
+          position: absolute;
+          bottom: 16px;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 10px 18px;
+          border-radius: 24px;
+          color: white;
+          border: 1px solid #ffffff50;
+          background: #18181bea;
+          white-space: nowrap;
+          cursor: pointer;
         }
         .main-video {
           width: 100%;

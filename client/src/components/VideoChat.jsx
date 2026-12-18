@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mic, MicOff, Video, VideoOff, Sliders, Smile, PhoneOff, Volume2 } from "lucide-react";
+import { getIceConfig } from "../rtc";
 
 /* ======================================================
    STUDIO CAMERA LOOKS — Subtle, Professional Color Grading
@@ -17,18 +18,6 @@ const STUDIO_LOOKS = [
 
 /* Quick Live Video Reactions */
 const LIVE_REACTIONS = ["👏", "🔥", "❤️", "😂", "🎉", "💯"];
-
-const ICE_SERVERS = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-    {
-      urls: "turn:free.expressturn.com:3478",
-      username: import.meta.env.VITE_TURN_USERNAME,
-      credential: import.meta.env.VITE_TURN_CREDENTIAL,
-    },
-  ],
-};
 
 /* Optimize video sender for crisp 720p/1080p stream */
 const optimizeVideoChatParams = async (pc) => {
@@ -199,10 +188,26 @@ const VideoChat = ({ socket, roomId, username }) => {
   useEffect(() => {
     if (!isEnabled) return;
 
+    const pendingIce = new Map();
+    const prepare = async (id, pc) => {
+      const config = await getIceConfig(socket, roomId);
+      if (peerConnectionsRef.current.get(id) !== pc) return false;
+      pc.setConfiguration(config);
+      return true;
+    };
+    const applyRemote = async (id, pc, description) => {
+      await pc.setRemoteDescription(description);
+      const queue = pendingIce.get(id) || [];
+      pendingIce.delete(id);
+      await Promise.allSettled(queue.map(c => pc.addIceCandidate(c)));
+    };
+
     const handlePeerEnabled = async ({ peerId, username: peerUsername }) => {
       if (!localStreamRef.current) return;
-      const pc = new RTCPeerConnection(ICE_SERVERS);
+      peerConnectionsRef.current.get(peerId)?.close();
+      const pc = new RTCPeerConnection();
       peerConnectionsRef.current.set(peerId, pc);
+      if (!await prepare(peerId, pc)) return;
       localStreamRef.current.getTracks().forEach((track) => pc.addTrack(track, localStreamRef.current));
 
       pc.ontrack = (event) => {
@@ -225,8 +230,10 @@ const VideoChat = ({ socket, roomId, username }) => {
 
     const handleOffer = async ({ from, offer, username: peerUsername }) => {
       if (!localStreamRef.current) return;
-      const pc = new RTCPeerConnection(ICE_SERVERS);
+      peerConnectionsRef.current.get(from)?.close();
+      const pc = new RTCPeerConnection();
       peerConnectionsRef.current.set(from, pc);
+      if (!await prepare(from, pc)) return;
       localStreamRef.current.getTracks().forEach((track) => pc.addTrack(track, localStreamRef.current));
 
       pc.ontrack = (event) => {
@@ -241,7 +248,7 @@ const VideoChat = ({ socket, roomId, username }) => {
         if (event.candidate) socket.emit("video_chat_ice", { to: from, candidate: event.candidate, room: roomId });
       };
 
-      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      await applyRemote(from, pc, offer);
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       await optimizeVideoChatParams(pc);
@@ -250,15 +257,22 @@ const VideoChat = ({ socket, roomId, username }) => {
 
     const handleAnswer = async ({ from, answer }) => {
       const pc = peerConnectionsRef.current.get(from);
-      if (pc) await pc.setRemoteDescription(new RTCSessionDescription(answer));
+      if (pc) await applyRemote(from, pc, answer);
     };
 
     const handleIce = async ({ from, candidate }) => {
       const pc = peerConnectionsRef.current.get(from);
-      if (pc && candidate) await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      if (!candidate) return;
+      if (pc?.remoteDescription) {
+        await pc.addIceCandidate(candidate).catch(() => console.warn("Invalid camera ICE candidate"));
+      } else {
+        if (!pendingIce.has(from)) pendingIce.set(from, []);
+        pendingIce.get(from).push(candidate);
+      }
     };
 
     const handlePeerDisabled = ({ peerId }) => {
+      pendingIce.delete(peerId);
       const pc = peerConnectionsRef.current.get(peerId);
       if (pc) {
         pc.close();

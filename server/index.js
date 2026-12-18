@@ -3,6 +3,9 @@ const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 require("dotenv").config();
+require("dotenv").config({ path: require("node:path").join(__dirname, ".env.local") });
+const { createTurnService } = require("./turn");
+const getTurnServers = createTurnService(process.env);
 
 process.on("uncaughtException", (err) => {
   console.error("Uncaught Exception in Server:", err);
@@ -78,6 +81,15 @@ const broadcastRoomUsers = (roomId) => {
 
 io.on("connection", (socket) => {
   console.log(`User Connected: ${socket.id}`);
+
+  socket.on("get_turn_servers", async (data, reply) => {
+    if (typeof reply !== "function") return;
+    const { room, token } = data || {};
+    const member = socketUserMap.get(socket.id);
+    if (!member || member.roomId !== room ||
+        rooms.get(room)?.users.get(member.userId)?.socketId !== socket.id) return reply([]);
+    reply(await getTurnServers(token));
+  });
 
   // ========================
   // ROOM CREATION
@@ -487,7 +499,7 @@ io.on("connection", (socket) => {
     try {
       if (!data || !data.to) return;
       const { to, offer, room } = data;
-      io.to(to).emit("screen_share_offer", { from: socket.id, offer, room });
+      io.to(to).emit("screen_share_offer", { from: socket.id, offer, room, session: data.session });
     } catch (err) {
       console.error("screen_share_offer error:", err);
     }
@@ -497,7 +509,7 @@ io.on("connection", (socket) => {
     try {
       if (!data || !data.to) return;
       const { to, answer, room } = data;
-      io.to(to).emit("screen_share_answer", { from: socket.id, answer, room });
+      io.to(to).emit("screen_share_answer", { from: socket.id, answer, room, session: data.session });
     } catch (err) {
       console.error("screen_share_answer error:", err);
     }
@@ -507,7 +519,7 @@ io.on("connection", (socket) => {
     try {
       if (!data || !data.to) return;
       const { to, candidate, room } = data;
-      io.to(to).emit("screen_ice_candidate", { from: socket.id, candidate, room });
+      io.to(to).emit("screen_ice_candidate", { from: socket.id, candidate, room, session: data.session });
     } catch (err) {
       console.error("screen_ice_candidate error:", err);
     }
@@ -519,8 +531,8 @@ io.on("connection", (socket) => {
       const { room } = data;
       if (rooms.has(room)) {
         const roomState = rooms.get(room);
-        if (roomState.presenterId && roomState.isScreenSharing) {
-          io.to(roomState.presenterId).emit("viewer_joined", { viewerId: socket.id, room });
+        if (roomState.presenterId && roomState.isScreenSharing && socketUserMap.get(socket.id)?.roomId === room) {
+          io.to(roomState.presenterId).emit("viewer_joined", { viewerId: socket.id, room, session: data.session });
         }
       }
     } catch (err) {

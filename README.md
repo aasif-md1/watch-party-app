@@ -84,6 +84,17 @@ WatchParty brings the magic of co-watching to the web without needing third-part
 
 ---
 
+## Screen sharing across networks
+
+WatchParty uses WebRTC for media. When a direct connection fails, Cloudflare TURN relays the encrypted stream. Without a configured relay, some mobile networks and routers block playback.
+
+1. In [Cloudflare Realtime → TURN Server](https://developers.cloudflare.com/realtime/turn/generate-credentials/), create a TURN key and save its ID and secret. Check the account's usage limits and billing before deploying.
+2. In the Render backend service's Environment settings, set `TURN_KEY_ID` to the ID and `TURN_KEY_API_TOKEN` to the TURN key secret. Set `FIREBASE_PROJECT_ID` to the same project ID as the frontend's `VITE_FIREBASE_PROJECT_ID`. Use Node.js 22 or newer. For local testing, copy `server/.env.local.example` to the ignored `server/.env.local` and run the backend from `server/`.
+3. Keep the TURN key out of tracked files, including `server/.env`, and all `VITE_*` variables. The backend checks the Firebase ID token and room membership before issuing temporary credentials.
+4. Deploy the backend first and then the client. Sign in on both devices. Keep the laptop on Wi-Fi, turn off Wi-Fi on the phone, and join the same room. Share a browser tab with **Share tab audio** enabled. Tap **Tap for sound** on the phone if prompted.
+
+To verify relay use, open `chrome://webrtc-internals` on the laptop before sharing. A selected ICE candidate pair with type `relay` on either side confirms TURN use. A working direct connection can also be selected across networks.
+
 ## 🔒 Privacy & Security
 
 * **No Extension Permissions**: Runs entirely in sandboxed browser tabs without requiring intrusive browser extension access.
