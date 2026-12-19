@@ -34,8 +34,8 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
         ? "Real-time synchronized playback kaise kaam karta hai?"
         : "How does synchronized playback work across devices?",
       a: isHinglish
-        ? "Jab bhi koi participant video ko play, pause ya seek karta hai, humara high-speed WebSocket engine instant sub-second signals bhejta hai. Sabhi viewers ka player exact same frame aur millisecond par lock rehta hai bina kisi delay ke."
-        : "When anyone plays, pauses, or seeks, our high-speed WebSocket engine broadcasts instant signals to all connected viewers. Everyone's player stays locked to the exact same frame with sub-second accuracy."
+        ? "Koi bhi play, pause ya seek kare toh baaki players ko update milta hai. Slow network par thoda delay ho sakta hai."
+        : "When anyone plays, pauses, or skips ahead, the other players follow. Timing can vary with your connection."
     },
     {
       num: "04",
@@ -43,8 +43,8 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
         ? "Kaunse platforms aur video formats support hote hain?"
         : "Which streaming platforms and formats can we watch?",
       a: isHinglish
-        ? "Direct YouTube URLs paste karke synchronized playback chala sakte hain. Iske alawa Screen Share mode ke zariye aap Netflix, Prime Video, Disney+, Hotstar, anime streaming sites ya local MKV/MP4 files ko HD video aur system audio ke sath stream kar sakte hain."
-        : "Paste direct YouTube URLs for native synchronized viewing. For Netflix, Prime Video, Disney+, Hotstar, anime streaming sites, or local MKV/MP4 movie files, use Screen Share mode with crisp HD video and system audio."
+        ? "YouTube link paste karo ya computer se tab share karo. Audio ke liye Share tab audio select karo. Kuch streaming services screen capture block karti hain."
+        : "Paste a YouTube link for synced playback, or share a browser tab from your computer. Enable Share tab audio for sound. Some streaming services block screen capture."
     },
     {
       num: "05",
@@ -61,8 +61,8 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
         ? "Ek room me kitne log join ho sakte hain aur privacy kaisi hai?"
         : "How many people can join and is the party private?",
       a: isHinglish
-        ? "Friends ki koi strict limit nahi hai. Unique cryptographically random Room ID ke zariye sirf wahi dost join ho sakte hain jinhe aap invite karte hain. Google Firebase authentication se aapka session 100% safe aur private rehta hai."
-        : "There is no strict participant limit. Every room is private with a unique cryptographically random ID accessible only to invited friends, backed by secure Google Firebase authentication."
+        ? "Room ki quality aapke network aur devices par depend karti hai. Jiske paas link ya ID hai woh sign in karke join kar sakta hai. Invite sirf doston ko bhejo."
+        : "There’s no fixed limit, but larger rooms need more bandwidth. Anyone with the link or ID can sign in and join, so share it only with people you trust."
     }
   ];
 
@@ -166,6 +166,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
               {/* Question Row (Clickable) */}
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => toggleItem(idx)}
                 style={{
                   width: "100%",

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LogOut, User, Menu, X, Edit2, Check } from "lucide-react";
+import { Languages, LogOut, User, Menu, X, Edit2, Check } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { BrandLogo } from "../../components/BrandLogo";
 
 export const Navbar = ({
   user,
   authLoading,
+  isHinglish,
+  onLanguageChange,
   signOut,
   signInWithGoogle,
   updateCustomName,
@@ -32,7 +34,6 @@ export const Navbar = ({
   const handleSignIn = signInWithGoogle || auth.signInWithGoogle;
   const handleUpdateCustomName = updateCustomName || auth.updateCustomName;
 
-  const [scrolled, setScrolled] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -90,7 +91,6 @@ export const Navbar = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
 
       // Simple active link tracker
       const scrollPos = window.scrollY + 120;
@@ -108,9 +108,26 @@ export const Navbar = ({
         setActiveSection("home");
       }
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!showDropdown && !mobileMenuOpen) return;
+    const close = e => {
+      if (e.key === "Escape" || (e.type === "pointerdown" && !e.target.closest("nav"))) {
+        setShowDropdown(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", close);
+    };
+  }, [mobileMenuOpen, showDropdown]);
 
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
@@ -214,7 +231,7 @@ export const Navbar = ({
   // - If user just logged in and hasn't saved or skipped: show ONLY the image (no name text)
   // - If customName is saved: show customName
   // - If skipped: show default Google/account name
-  const showNameText = isConfigured;
+  const showNameText = isConfigured && !isMobile;
   const navbarDisplayName =
     localCustomName ||
     currentUser?.customName ||
@@ -243,7 +260,7 @@ export const Navbar = ({
           style={{
             width: "100%",
             margin: "0 auto",
-            padding: isMobile ? "0 16px" : "0 40px",
+            padding: "0 var(--home-edge, 4vw)",
             boxSizing: "border-box",
             display: "flex",
             alignItems: "center",
@@ -252,16 +269,19 @@ export const Navbar = ({
           }}
         >
           {/* Left: Custom Unique Brand Logo */}
-        <div
+        <button
+          type="button"
+          aria-label="WatchParty home"
           onClick={() => scrollToSection("home")}
           style={{
             cursor: "pointer",
+            display: "flex",
             userSelect: "none",
             flexShrink: 0
           }}
         >
-          <BrandLogo size={isMobile ? 28 : 36} showText={true} />
-        </div>
+          <BrandLogo size={isMobile ? 26 : 34} showText={true} />
+        </button>
 
         {/* Center Nav Links (Desktop) */}
         {!isMobile && (
@@ -269,7 +289,7 @@ export const Navbar = ({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "32px"
+              gap: "clamp(14px, 2vw, 36px)"
             }}
           >
             {navLinks.map((link) => {
@@ -323,12 +343,20 @@ export const Navbar = ({
 
         {/* Right Area: Login Button or User Profile Avatar Pill */}
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+          {onLanguageChange && !isMobile && (
+            <button className="language-button" onClick={onLanguageChange}
+              aria-label={isHinglish ? "Switch to English" : "Switch to Hinglish"}>
+              <Languages size={16} /> {isHinglish ? "EN" : "Hinglish"}
+            </button>
+          )}
           {/* Auth status: Avatar if logged in, else solid red "Login" button */}
-          {currentUser ? (
+          {authLoading && !currentUser ? <div aria-label="Checking sign-in" style={{ width: 40 }} /> : currentUser ? (
             <div style={{ position: "relative" }}>
               <button
                 type="button"
-                onClick={() => setShowDropdown(!showDropdown)}
+                aria-label="Account menu"
+                aria-expanded={showDropdown}
+                onClick={() => { setMobileMenuOpen(false); setShowDropdown(!showDropdown); }}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -378,7 +406,7 @@ export const Navbar = ({
                 )}
                 {/* Show name only once configured or skipped */}
                 {showNameText && (
-                  <span style={{ fontSize: "0.86rem", fontWeight: "600", color: "#FFFFFF", paddingRight: "4px" }}>
+                  <span className="profile-label" style={{ maxWidth: "9ch", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: "0.86rem", fontWeight: "600", color: "#FFFFFF", paddingRight: "4px" }}>
                     {navbarDisplayName}
                   </span>
                 )}
@@ -515,7 +543,9 @@ export const Navbar = ({
           {isMobile && (
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => { setShowDropdown(false); setMobileMenuOpen(!mobileMenuOpen); }}
               style={{
                 background: "none",
                 border: "none",
@@ -550,6 +580,10 @@ export const Navbar = ({
               boxShadow: "0 12px 30px rgba(0,0,0,0.9)"
             }}
           >
+            {onLanguageChange && <button className="language-button" onClick={() => {
+              onLanguageChange();
+              setMobileMenuOpen(false);
+            }}><Languages size={16} /> {isHinglish ? "English" : "Hinglish"}</button>}
             {navLinks.map((link) => {
               const isActive = link.path
                 ? location.pathname === link.path

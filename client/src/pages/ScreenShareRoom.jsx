@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
 import { useAuth } from "../hooks/useAuth";
+import RoomInvite from "../components/RoomInvite";
+import RoomFullscreen from "../components/RoomFullscreen";
 import ChatBox from "../components/ChatBox";
 import VideoChat from "../components/VideoChat";
 import { BrandLogo } from "../components/BrandLogo";
@@ -12,10 +14,6 @@ import { Helmet } from "react-helmet-async";
 import { useScreenViewer } from "../hooks/useScreenViewer";
 import { useScreenPresenter } from "../hooks/useScreenPresenter";
 import ScreenPlayback from "../components/ScreenPlayback";
-
-const isIOS = () =>
-  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 const ScreenShareRoom = () => {
   const { roomId } = useParams();
@@ -41,7 +39,6 @@ const ScreenShareRoom = () => {
   });
 
   const [isMobile, setIsMobile] = useState(false);
-  const [isIOSDevice, setIsIOSDevice] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const { stream: remoteStream, status, watch, stop: stopViewing, retry } = useScreenViewer(socket, roomId);
   const [isPresenter, setIsPresenter] = useState(false);
@@ -72,6 +69,11 @@ const ScreenShareRoom = () => {
     isPresenterRef.current = isPresenter;
   }, [isPresenter]);
 
+  useEffect(() => () => {
+    if (socket.connected) socket.emit("leave_room", roomId);
+    clearTimeout(chatToastTimer.current);
+  }, [roomId, socket]);
+
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -92,59 +94,16 @@ const ScreenShareRoom = () => {
       const isTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
       const isSmallScreen = window.innerWidth < 1024;
       setIsMobile(isMobileUserAgent || (isTouch && isSmallScreen));
-      setIsIOSDevice(isIOS());
     };
     check();
     window.addEventListener("resize", check);
 
-    // Auto-rotate to landscape & go fullscreen on phone (runs immediately on join/create)
-    const triggerLandscapeFullscreen = async () => {
-      const isMobileDevice =
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) < 900);
-
-      if (!isMobileDevice) return;
-
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen().catch(() => {});
-        }
-        if (window.screen?.orientation?.lock) {
-          await window.screen.orientation.lock("landscape").catch(() => {});
-        }
-      } catch (e) {}
-    };
-
-    // Auto-rotate immediately on enter — forces landscape even if user was in portrait!
-    triggerLandscapeFullscreen();
-
-    // Re-engage on touch or orientation change
-    window.addEventListener("touchend", triggerLandscapeFullscreen, { passive: true });
-    window.addEventListener("click", triggerLandscapeFullscreen, { passive: true });
-    window.addEventListener("orientationchange", triggerLandscapeFullscreen, { passive: true });
-    if (window.screen?.orientation) {
-      window.screen.orientation.addEventListener("change", triggerLandscapeFullscreen);
-    }
-
-    return () => {
-      window.removeEventListener("resize", check);
-      window.removeEventListener("touchend", triggerLandscapeFullscreen);
-      window.removeEventListener("click", triggerLandscapeFullscreen);
-      window.removeEventListener("orientationchange", triggerLandscapeFullscreen);
-      if (window.screen?.orientation) {
-        window.screen.orientation.removeEventListener("change", triggerLandscapeFullscreen);
-      }
-      try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch (e) {}
-    };
+    return () => window.removeEventListener("resize", check);
   }, []);
 
   useEffect(() => {
     const handleMsg = (data) => {
-      if (activeTab !== "chat") setUnreadCount((c) => c + 1);
+      if (activeTab !== "chat" || !showSidebar) setUnreadCount((c) => c + 1);
       if (!showSidebar || activeTab !== "chat") {
         setChatToast({ author: data.author, message: data.message });
         if (chatToastTimer.current) clearTimeout(chatToastTimer.current);
@@ -156,8 +115,8 @@ const ScreenShareRoom = () => {
   }, [socket, activeTab, showSidebar]);
 
   useEffect(() => {
-    if (activeTab === "chat") setUnreadCount(0);
-  }, [activeTab]);
+    if (activeTab === "chat" && showSidebar) setUnreadCount(0);
+  }, [activeTab, showSidebar]);
 
   const stopSharing = useCallback(() => {
     if (localStreamRef.current) {
@@ -237,6 +196,10 @@ const ScreenShareRoom = () => {
       navigate("/");
     };
 
+    const handleUnavailable = data => {
+      if (data.roomId === roomId) navigate("/room?action=join&expired=1", { replace: true });
+    };
+    socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
@@ -251,6 +214,7 @@ const ScreenShareRoom = () => {
     return () => {
       socket.off("screen_share_started", handleShareStarted);
       socket.off("screen_share_stopped", handleShareStopped);
+      socket.off("room_unavailable", handleUnavailable);
       socket.off("room_state", handleRoomState);
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
@@ -345,9 +309,9 @@ const ScreenShareRoom = () => {
             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", marginRight: "6px" }}
             title="WatchParty Home"
           >
-            <BrandLogo size={26} showText={true} />
+            <BrandLogo size={26} showText={!isMobile} />
           </Link>
-          <span className="room-badge">{roomId}</span>
+          <RoomInvite roomId={roomId} />
 
           {/* Members Indicator: Clean info badge for users, Interactive Dropdown ONLY for Host */}
           {!isHost ? (
@@ -469,18 +433,19 @@ const ScreenShareRoom = () => {
         </div>
 
         <div className="header-actions">
-          {!isSharing ? (
-            <button className="btn-share" onClick={startSharing}>
+          {!isSharing && !isMobile ? (
+            <button className="btn-share" aria-label="Share Screen" onClick={startSharing}>
               <ScreenShare size={15} style={{ color: "#FF1028", flexShrink: 0 }} />
               <span>Share Screen</span>
             </button>
           ) : isPresenter ? (
-            <button className="btn-stop" onClick={stopSharing}>
+            <button className="btn-stop" aria-label="Stop Sharing" onClick={stopSharing}>
               <ScreenShare size={15} style={{ flexShrink: 0 }} />
               <span>Stop Sharing</span>
             </button>
           ) : null}
 
+          <RoomFullscreen />
           <button
             className={`btn-icon ${showSidebar ? "active" : ""}`}
             onClick={() => setShowSidebar(!showSidebar)}
@@ -540,7 +505,7 @@ const ScreenShareRoom = () => {
             )}
             {!isSharing && (
               <div className="empty-state">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#999ba7" strokeWidth="1.5">
                   <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                   <line x1="8" y1="21" x2="16" y2="21" />
                   <line x1="12" y1="17" x2="12" y2="21" />
@@ -548,7 +513,7 @@ const ScreenShareRoom = () => {
                 <p className="empty-title">No active screen share</p>
                 <p className="empty-sub">
                   {isMobile
-                    ? "Phone me screen share support nahi karta hai. You can watch shared screens here."
+                    ? "Waiting for someone to share from a computer."
                     : 'Click "Share Screen" to start presenting'}
                 </p>
               </div>
@@ -1004,12 +969,12 @@ const ScreenShareRoom = () => {
           padding: 40px;
         }
         .empty-title {
-          color: rgba(255,255,255,0.3);
+          color: #ebecef;
           font-size: 0.9rem;
           font-weight: 500;
         }
         .empty-sub {
-          color: rgba(255,255,255,0.15);
+          color: #b7b9c1;
           font-size: 0.78rem;
         }
         .live-badge {
@@ -1114,7 +1079,7 @@ const ScreenShareRoom = () => {
           border-radius: 12px; padding: 10px 14px;
           max-width: 280px; cursor: pointer;
           box-shadow: 0 8px 30px rgba(0,0,0,0.7);
-          display: flex; alignItems: center; gap: 10px;
+          display: flex; align-items: center; gap: 10px;
         }
         .toast-avatar {
           width: 28px; height: 28px; border-radius: 50%;

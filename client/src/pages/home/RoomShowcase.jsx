@@ -46,8 +46,8 @@ export const RoomShowcase = ({
           }}
         >
           {isHinglish
-            ? "Theater Room Experience — In Real Time"
-            : "The Virtual Cinema Room — In Real Time"}
+            ? "Ek screen, saare dost"
+            : "Inside a watch room"}
         </h2>
 
         <p
@@ -62,8 +62,8 @@ export const RoomShowcase = ({
           }}
         >
           {isHinglish
-            ? "Left me synchronized movie player aur right side me live friends chat — bina kisi delay ke."
-            : "Synchronized movie playback on the left with live sidecar banter on the right — zero lag, zero clutter."}
+            ? "Movie ke saath chat karo ya badi screen ke liye chat chhupa do."
+            : "Keep the conversation next to the movie, or hide the chat for a bigger picture."}
         </p>
       </div>
 
@@ -405,7 +405,7 @@ export const RoomShowcase = ({
           }}
         >
           <Play size={16} strokeWidth={1.5} fill="#FFFFFF" />
-          <span>{isHinglish ? "Free Theater Room Banao" : "Create Free Theater Room"}</span>
+          <span>{isHinglish ? "Room banao" : "Create a room"}</span>
           <ArrowRight size={16} strokeWidth={1.5} />
         </button>
 
@@ -437,7 +437,7 @@ export const RoomShowcase = ({
           }}
         >
           <Users size={16} strokeWidth={1.5} color="rgba(255, 255, 255, 0.72)" />
-          <span>{isHinglish ? "Room ID Se Join Karo" : "Join With Room ID"}</span>
+          <span>{isHinglish ? "Room ID Se Join Karo" : "Join a room"}</span>
         </button>
       </div>
     </section>

@@ -5,7 +5,6 @@ import {
   Mail,
   MessageSquare,
   Send,
-  CheckCircle,
   AlertCircle,
   ChevronRight,
   Clock,
@@ -31,8 +30,7 @@ export default function Contact() {
   });
 
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
 
   const validate = () => {
     const errs = {};
@@ -57,24 +55,10 @@ export default function Contact() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    setIsSubmitting(true);
-    // Simulate real network submission
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 800);
-  };
-
-  const resetForm = () => {
-    setFormData({
-      name: user?.displayName || "",
-      email: user?.email || "",
-      category: "general",
-      subject: "",
-      message: ""
-    });
-    setErrors({});
-    setIsSubmitted(false);
+    const subject = `[WatchParty / ${formData.category}] ${formData.subject.trim()}`;
+    const body = `${formData.message.trim()}\n\n${formData.name.trim()}\n${formData.email.trim()}`;
+    setDraftReady(true);
+    window.location.href = `mailto:support@watchparty.app?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -113,7 +97,7 @@ export default function Contact() {
           </h1>
 
           <p style={{ fontSize: "1.05rem", lineHeight: 1.6, color: "rgba(255,255,255,0.7)", margin: 0 }}>
-            Encountered a bug? Have a killer feature idea? Or want to partner with us? Drop a message below and our engineering team will respond within 24 hours.
+            Tell us what happened or suggest a feature. This form prepares a draft for you to send from your email app.
           </p>
         </header>
 
@@ -121,7 +105,7 @@ export default function Contact() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
             gap: "40px",
             alignItems: "start"
           }}
@@ -132,62 +116,20 @@ export default function Contact() {
               background: "#121217",
               border: "1px solid rgba(255,255,255,0.08)",
               borderRadius: "20px",
-              padding: "36px",
+              padding: "clamp(18px, 4vw, 36px)",
               boxShadow: "0 15px 40px rgba(0,0,0,0.6)"
             }}
           >
-            {isSubmitted ? (
-              <div style={{ textAlign: "center", padding: "40px 10px" }}>
-                <div
-                  style={{
-                    width: "60px",
-                    height: "60px",
-                    borderRadius: "50%",
-                    background: "rgba(34, 197, 94, 0.15)",
-                    border: "1px solid rgba(34, 197, 94, 0.35)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    margin: "0 auto 20px",
-                    color: "#22c55e"
-                  }}
-                >
-                  <CheckCircle size={32} />
-                </div>
-                <h3 style={{ fontSize: "1.5rem", fontWeight: "600", margin: "0 0 10px 0" }}>
-                  Message Received!
-                </h3>
-                <p style={{ fontSize: "0.95rem", color: "rgba(255,255,255,0.7)", maxWidth: "400px", margin: "0 auto 28px" }}>
-                  Thanks for reaching out, <strong>{formData.name}</strong>. We've logged your message and sent an acknowledgement to <strong>{formData.email}</strong>.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  style={{
-                    padding: "10px 24px",
-                    background: "#E50914",
-                    border: "none",
-                    borderRadius: "24px",
-                    color: "#FFFFFF",
-                    fontWeight: "700",
-                    fontSize: "0.9rem",
-                    cursor: "pointer"
-                  }}
-                >
-                  Send Another Message
-                </button>
-              </div>
-            ) : (
               <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
                 {/* Name & Email Row */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "16px" }}>
                   <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
+                    <label htmlFor="contact-name" style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
                       Your Name *
                     </label>
                     <input
                       type="text"
-                      value={formData.name}
+                      id="contact-name" value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Aman Sharma"
                       style={{
@@ -205,12 +147,12 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
+                    <label htmlFor="contact-email" style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
                       Your Email *
                     </label>
                     <input
                       type="email"
-                      value={formData.email}
+                      id="contact-email" value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="name@example.com"
                       style={{
@@ -230,11 +172,11 @@ export default function Contact() {
 
                 {/* Category Selection */}
                 <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
+                  <label htmlFor="contact-category" style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
                     Topic Category
                   </label>
                   <select
-                    value={formData.category}
+                    id="contact-category" value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     style={{
                       width: "100%",
@@ -244,7 +186,7 @@ export default function Contact() {
                       borderRadius: "8px",
                       color: "#FFFFFF",
                       fontSize: "0.9rem",
-                      outline: "none",
+                      outlineColor: "#ff3045",
                       cursor: "pointer"
                     }}
                   >
@@ -257,12 +199,12 @@ export default function Contact() {
 
                 {/* Subject */}
                 <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
+                  <label htmlFor="contact-subject" style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
                     Subject *
                   </label>
                   <input
                     type="text"
-                    value={formData.subject}
+                    id="contact-subject" value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     placeholder="Brief summary of your inquiry"
                     style={{
@@ -281,12 +223,12 @@ export default function Contact() {
 
                 {/* Message */}
                 <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
+                  <label htmlFor="contact-message" style={{ display: "block", fontSize: "0.82rem", fontWeight: "700", color: "rgba(255,255,255,0.8)", marginBottom: "6px" }}>
                     Message *
                   </label>
                   <textarea
                     rows={5}
-                    value={formData.message}
+                    id="contact-message" value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="How can we assist you today? Please share as much detail as possible..."
                     style={{
@@ -297,7 +239,7 @@ export default function Contact() {
                       borderRadius: "8px",
                       color: "#FFFFFF",
                       fontSize: "0.9rem",
-                      outline: "none",
+                      outlineColor: "#ff3045",
                       resize: "vertical"
                     }}
                   />
@@ -307,7 +249,6 @@ export default function Contact() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -320,17 +261,17 @@ export default function Contact() {
                     color: "#FFFFFF",
                     fontSize: "0.95rem",
                     fontWeight: "600",
-                    cursor: isSubmitting ? "not-allowed" : "pointer",
+                    cursor: "pointer",
                     boxShadow: "0 4px 18px rgba(229, 9, 20, 0.4)",
                     transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1)",
                     marginTop: "6px"
                   }}
                 >
                   <Send size={16} />
-                  <span>{isSubmitting ? "Sending Message..." : "Send Message"}</span>
+                  <span>Open email draft</span>
                 </button>
+                {draftReady && <p role="status">Send the draft in your email app. If it didn’t open, copy your message and email support@watchparty.app.</p>}
               </form>
-            )}
           </div>
 
           {/* Right Side: Quick Info Channels */}

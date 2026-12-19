@@ -13,9 +13,9 @@ import { Footer } from "./home/Footer";
 import { InfoModal } from "./home/InfoModal";
 
 const Home = () => {
-  const { user, authLoading, signInWithGoogle, signOut, updateCustomName } = useAuth();
-  const [isMobile, setIsMobile] = useState(false);
-  const [isHinglish, setIsHinglish] = useState(false);
+  const { user, loading: authLoading, signInWithGoogle, signOut, updateCustomName } = useAuth();
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [isHinglish, setIsHinglish] = useState(() => localStorage.getItem("wp_language") === "hinglish");
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [infoModalTab, setInfoModalTab] = useState("about");
 
@@ -33,6 +33,7 @@ const Home = () => {
 
   return (
     <div
+      className="home-page"
       style={{
         minHeight: "100vh",
         width: "100%",
@@ -63,6 +64,11 @@ const Home = () => {
       {/* 1. Header / Navbar matching reference mockup */}
       <Navbar
         user={user}
+        isHinglish={isHinglish}
+        onLanguageChange={() => {
+          localStorage.setItem("wp_language", isHinglish ? "en" : "hinglish");
+          setIsHinglish(!isHinglish);
+        }}
         authLoading={authLoading}
         signOut={signOut}
         signInWithGoogle={signInWithGoogle}

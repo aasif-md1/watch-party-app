@@ -57,7 +57,7 @@ export const CtaBanner = ({
               letterSpacing: "-0.02em"
             }}
           >
-            Ready for a better watching experience?
+            {isHinglish ? "Aaj kya dekhna hai?" : "What’s playing tonight?"}
           </h2>
 
           <p
@@ -124,7 +124,7 @@ export const CtaBanner = ({
               }}
             >
               <Play size={16} strokeWidth={1.5} fill="#990012" color="#990012" />
-              <span>Create Watch Room</span>
+              <span>Create a room</span>
             </button>
 
             {/* Dark Outlined Translucent Rounded Rectangle Button */}
@@ -158,21 +158,11 @@ export const CtaBanner = ({
               }}
             >
               <Users size={16} strokeWidth={1.5} />
-              <span>Join with Room ID</span>
+              <span>Join a room</span>
             </button>
           </div>
 
-          {/* Micro-caption */}
-          <span
-            style={{
-              color: "rgba(255, 255, 255, 0.72)",
-              fontSize: "0.80rem",
-              fontWeight: "500",
-              textAlign: "center"
-            }}
-          >
-            Instant sync • HD streaming • Pure good times.
-          </span>
+
         </div>
       </div>
     </section>

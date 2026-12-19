@@ -139,7 +139,7 @@ export default function About() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
                 gap: "20px"
               }}
             >
@@ -199,7 +199,7 @@ export default function About() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
                 gap: "24px"
               }}
             >
@@ -341,7 +341,7 @@ export default function About() {
                 What WatchParty Will Always Stand For
               </h3>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "28px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "28px" }}>
                 <div>
                   <div style={{ fontWeight: "750", color: "#FFFFFF", fontSize: "1.05rem", marginBottom: "6px" }}>
                     1. Creator Respect & Compliance

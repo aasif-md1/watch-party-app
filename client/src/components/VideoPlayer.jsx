@@ -1,7 +1,7 @@
 import React from "react";
 import ReactPlayer from "react-player";
 
-const VideoPlayer = ({ url, playing, onPlay, onPause, onProgress, onSeek, onBuffer, onBufferEnd, playerRef }) => {
+const VideoPlayer = ({ url, playing, onReady, onPlay, onPause, onProgress, onSeek, onBuffer, onBufferEnd, playerRef }) => {
   return (
     <div style={{
       width: '100%',
@@ -19,6 +19,7 @@ const VideoPlayer = ({ url, playing, onPlay, onPause, onProgress, onSeek, onBuff
         controls={true}
         width="100%"
         height="100%"
+        onReady={onReady}
         onPlay={onPlay}
         onPause={onPause}
         onProgress={onProgress}

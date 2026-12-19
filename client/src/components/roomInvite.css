@@ -1,0 +1,63 @@
+.room-invite, .invite-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 9px;
+  border: 1px solid #ffffff26;
+  background: #ffffff0f;
+  padding: 11px 14px;
+  color: white;
+  cursor: pointer;
+}
+.room-invite { padding: 6px 10px; font-size: 13px; }
+.room-invite:hover, .invite-buttons button:hover { background: #ffffff20; }
+.room-invite-dialog {
+  width: min(416px, 94vw);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid #ffffff26;
+  background: #121319;
+  color: white;
+  border-radius: 18px;
+}
+.room-invite-dialog::backdrop { background: #000b; }
+.room-invite-dialog > div:first-child { display:flex; justify-content:space-between; align-items:center; }
+.room-invite-dialog h2 { font-size: 21px; font-weight: 700; }
+.room-invite-dialog button { cursor: pointer; }
+.room-invite-dialog p { color: #bbbcc6; margin-block: 8px 14px; font-size: 14px; }
+.room-invite-dialog code, .invite-options input {
+  display: block;
+  text-align: center;
+  font-family: monospace;
+  margin-bottom: 16px;
+  background: #08090c;
+  font-size: 16px;
+  padding: 12px 6px;
+  width: 100%;
+  border-radius: 8px;
+  overflow-wrap:anywhere;
+}
+.invite-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-buttons button { flex: 1 0 auto; padding-inline: 10px; }
+.invite-buttons button[aria-label] { flex-grow: 0; }
+.invite-options [role=status] { min-height: 23px; text-align: center; color: #d0d1d6; font-size: 13px; padding-top: 2px; }
+.header-left > span.room-badge { max-width: 14ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media(max-width: 900px) {
+  .header-left > span.room-badge { display: none !important; }
+  .header-left .sync-text { display: none; }
+  .header-left > a { margin-right: 0 !important; }
+}
+@media(max-width: 600px) {
+  header .header-left, header .header-actions { gap: 6px; }
+  .room-invite { font-size: 12px; padding: 7px; gap: 4px; }
+  .header-actions .btn-share span, .header-actions .btn-stop span { display: none; }
+  header .header-actions .btn-share, header .header-actions .btn-stop { padding: 8px; }
+  .room-invite-dialog { padding: 16px; }
+  .invite-buttons button { font-size: 13px; }
+}
+@media(max-width: 360px) {
+  header .header-left > a, header .sync-indicator { display: none; }
+}

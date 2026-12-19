@@ -1,8 +1,9 @@
 import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 const ProtectedRoute = () => {
+  const { roomId } = useParams();
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -48,7 +49,7 @@ const ProtectedRoute = () => {
   }
 
   if (!user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={roomId ? `/room?action=join&id=${encodeURIComponent(roomId)}` : "/"} replace />;
   }
 
   return <Outlet />;

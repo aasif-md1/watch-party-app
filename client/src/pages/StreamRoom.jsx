@@ -3,6 +3,8 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
 import { useAuth } from "../hooks/useAuth";
 import VideoPlayer from "../components/VideoPlayer";
+import RoomInvite from "../components/RoomInvite";
+import RoomFullscreen from "../components/RoomFullscreen";
 import ChatBox from "../components/ChatBox";
 import VideoChat from "../components/VideoChat";
 import { BrandLogo } from "../components/BrandLogo";
@@ -34,7 +36,9 @@ const StreamRoom = () => {
     return tabUid;
   });
 
-  const [videoUrl] = useState(localStorage.getItem("wp_videoUrl") || "");
+  const videoUrl = sessionStorage.getItem(`wp_video_${roomId}`) || "";
+  const [connected, setConnected] = useState(false);
+  const pendingSeek = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [serverVideoUrl, setServerVideoUrl] = useState(videoUrl);
@@ -59,6 +63,11 @@ const StreamRoom = () => {
   const isBuffering = useRef(false);
   const dropdownRef = useRef(null);
 
+  useEffect(() => () => {
+    if (socket.connected) socket.emit("leave_room", roomId);
+    clearTimeout(chatToastTimer.current);
+  }, [roomId, socket]);
+
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -76,58 +85,18 @@ const StreamRoom = () => {
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
           navigator.userAgent
         );
-      const isSmallScreen = window.innerWidth < 768 && window.innerHeight < 768;
+      const isSmallScreen = window.innerWidth < 768;
       setIsMobile(isMobileUserAgent || isSmallScreen);
     };
     check();
     window.addEventListener("resize", check);
 
-    // Auto-rotate to landscape & go fullscreen on phone (runs immediately on join/create)
-    const triggerLandscapeFullscreen = async () => {
-      const isMobileDevice =
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) < 900);
-
-      if (!isMobileDevice) return;
-
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen().catch(() => {});
-        }
-        if (window.screen?.orientation?.lock) {
-          await window.screen.orientation.lock("landscape").catch(() => {});
-        }
-      } catch (e) {}
-    };
-
-    // Auto-rotate immediately on enter — forces landscape even if user was in portrait!
-    triggerLandscapeFullscreen();
-
-    // Re-engage on touch or orientation change
-    window.addEventListener("touchend", triggerLandscapeFullscreen, { passive: true });
-    window.addEventListener("click", triggerLandscapeFullscreen, { passive: true });
-    window.addEventListener("orientationchange", triggerLandscapeFullscreen, { passive: true });
-    if (window.screen?.orientation) {
-      window.screen.orientation.addEventListener("change", triggerLandscapeFullscreen);
-    }
-
-    return () => {
-      window.removeEventListener("resize", check);
-      window.removeEventListener("touchend", triggerLandscapeFullscreen);
-      window.removeEventListener("click", triggerLandscapeFullscreen);
-      window.removeEventListener("orientationchange", triggerLandscapeFullscreen);
-      if (window.screen?.orientation) {
-        window.screen.orientation.removeEventListener("change", triggerLandscapeFullscreen);
-      }
-      try {
-        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-      } catch (e) {}
-    };
+    return () => window.removeEventListener("resize", check);
   }, []);
 
   useEffect(() => {
     const handleMsg = (data) => {
-      if (activeTab !== "chat") setUnreadCount((c) => c + 1);
+      if (activeTab !== "chat" || !showSidebar) setUnreadCount((c) => c + 1);
       if (!showSidebar || activeTab !== "chat") {
         setChatToast({ author: data.author, message: data.message });
         if (chatToastTimer.current) clearTimeout(chatToastTimer.current);
@@ -139,15 +108,10 @@ const StreamRoom = () => {
   }, [socket, activeTab, showSidebar]);
 
   useEffect(() => {
-    if (activeTab === "chat") setUnreadCount(0);
-  }, [activeTab]);
+    if (activeTab === "chat" && showSidebar) setUnreadCount(0);
+  }, [activeTab, showSidebar]);
 
   useEffect(() => {
-    if (!videoUrl && !serverVideoUrl) {
-      navigate("/");
-      return;
-    }
-
     const isHostInitial = Boolean(
       sessionStorage.getItem(`wp_host_${roomId}`) &&
       sessionStorage.getItem(`wp_host_${roomId}`) === userId
@@ -162,16 +126,19 @@ const StreamRoom = () => {
     };
 
     const joinRoom = () => socket.emit("join_room", joinPayload);
-    joinRoom();
+    if (socket.connected) joinRoom();
+    const onDisconnect = () => setConnected(false);
 
     const handleRoomState = (state) => {
       if (state.hostId) setHostId(state.hostId);
-      if (state.videoUrl && state.videoUrl !== serverVideoUrl) setServerVideoUrl(state.videoUrl);
+      setConnected(true);
+      setServerVideoUrl(state.videoUrl || "");
+      pendingSeek.current = state.seekTime;
       isHandlingSync.current = true;
       setPlaying(state.playing);
       const currentTime = playerRef.current?.getCurrentTime() || 0;
       if (playerRef.current && Math.abs(currentTime - state.seekTime) > 1.5) {
-        playerRef.current.seekTo(state.seekTime);
+        playerRef.current.seekTo(state.seekTime, "seconds");
       }
       setTimeout(() => {
         isHandlingSync.current = false;
@@ -180,8 +147,9 @@ const StreamRoom = () => {
 
     const handleVideoStateUpdate = (data) => {
       isHandlingSync.current = true;
+      pendingSeek.current = data.seekTime;
       const currentTime = playerRef.current?.getCurrentTime() || 0;
-      if (Math.abs(currentTime - data.seekTime) > 1.5) playerRef.current?.seekTo(data.seekTime);
+      if (Math.abs(currentTime - data.seekTime) > 1.5) playerRef.current?.seekTo(data.seekTime, "seconds");
       setPlaying(data.playing);
       setTimeout(() => {
         isHandlingSync.current = false;
@@ -190,7 +158,8 @@ const StreamRoom = () => {
 
     const handleVideoSeek = (data) => {
       isHandlingSync.current = true;
-      playerRef.current?.seekTo(data.seekTime);
+      pendingSeek.current = data.seekTime;
+      playerRef.current?.seekTo(data.seekTime, "seconds");
       setPlaying(data.playing);
       setTimeout(() => {
         isHandlingSync.current = false;
@@ -208,6 +177,10 @@ const StreamRoom = () => {
       navigate("/");
     };
 
+    const handleUnavailable = data => {
+      if (data.roomId === roomId) navigate("/room?action=join&expired=1", { replace: true });
+    };
+    socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
     socket.on("video_state_update", handleVideoStateUpdate);
     socket.on("video_seek", handleVideoSeek);
@@ -215,9 +188,12 @@ const StreamRoom = () => {
     socket.on("member_count_update", (count) => setMemberCount(count));
     socket.on("kicked_from_room", handleKicked);
     socket.on("connect", joinRoom);
+    socket.on("disconnect", onDisconnect);
 
     return () => {
       socket.off("connect", joinRoom);
+      socket.off("disconnect", onDisconnect);
+      socket.off("room_unavailable", handleUnavailable);
       socket.off("room_state", handleRoomState);
       socket.off("video_state_update", handleVideoStateUpdate);
       socket.off("video_seek", handleVideoSeek);
@@ -225,7 +201,7 @@ const StreamRoom = () => {
       socket.off("member_count_update");
       socket.off("kicked_from_room", handleKicked);
     };
-  }, [socket, roomId, videoUrl, serverVideoUrl, username, userId, navigate]);
+  }, [socket, roomId, videoUrl, username, userId, navigate]);
 
   const handleProgress = useCallback((state) => {
     if (!playing || isBuffering.current || isHandlingSync.current) return;
@@ -237,13 +213,14 @@ const StreamRoom = () => {
   }, [playing, socket, roomId]);
 
   const handleSyncAction = useCallback((isPlaying) => {
+    if (isPlaying === playing) return;
     setPlaying(isPlaying);
     socket.emit("video_state_change", {
       room: roomId,
       playing: isPlaying,
       seekTime: playerRef.current?.getCurrentTime() || 0,
     });
-  }, [socket, roomId]);
+  }, [socket, roomId, playing]);
 
   const handleSeek = useCallback((seconds) => {
     if (isHandlingSync.current) return;
@@ -289,9 +266,9 @@ const StreamRoom = () => {
             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", marginRight: "6px" }}
             title="WatchParty Home"
           >
-            <BrandLogo size={26} showText={true} />
+            <BrandLogo size={26} showText={!isMobile} />
           </Link>
-          <span className="room-badge">{roomId}</span>
+          <RoomInvite roomId={roomId} />
 
           {/* Members Indicator: Clean info badge for users, Interactive Dropdown ONLY for Host */}
           {!isHost ? (
@@ -410,11 +387,12 @@ const StreamRoom = () => {
             {username}
           </span>
           <div className="sync-indicator">
-            <span className="sync-dot" />
-            <span className="sync-text">Synced</span>
+            <span className="sync-dot" style={connected ? undefined : { background: "#efb347" }} />
+            <span className="sync-text">{connected ? "Connected" : "Connecting…"}</span>
           </div>
         </div>
         <div className="header-actions">
+          <RoomFullscreen />
           <button
             className={`btn-icon ${showSidebar ? "active" : ""}`}
             onClick={() => setShowSidebar(!showSidebar)}
@@ -443,8 +421,12 @@ const StreamRoom = () => {
       {/* Body */}
       <div className="stream-room-body">
         <div className="main-content">
-          <VideoPlayer
-            url={serverVideoUrl || videoUrl}
+          {serverVideoUrl ? <VideoPlayer
+            url={serverVideoUrl}
+            onReady={() => {
+              if (pendingSeek.current > 0) playerRef.current?.seekTo(pendingSeek.current, "seconds");
+              pendingSeek.current = null;
+            }}
             playing={playing}
             onPlay={() => handleSyncAction(true)}
             onPause={() => handleSyncAction(false)}
@@ -453,7 +435,7 @@ const StreamRoom = () => {
             onBuffer={handleBuffer}
             onBufferEnd={handleBufferEnd}
             playerRef={playerRef}
-          />
+          /> : <p role="status">Waiting for the room video…</p>}
         </div>
 
         {/* Sidebar Panel */}
@@ -863,7 +845,7 @@ const StreamRoom = () => {
           border-radius: 12px; padding: 10px 14px;
           max-width: 280px; cursor: pointer;
           box-shadow: 0 8px 30px rgba(0,0,0,0.7);
-          display: flex; alignItems: center; gap: 10px;
+          display: flex; align-items: center; gap: 10px;
         }
         .toast-avatar {
           width: 28px; height: 28px; border-radius: 50%;
@@ -896,6 +878,11 @@ const StreamRoom = () => {
           .btn-icon { width: 32px; height: 32px; }
           .main-content { padding: 6px; }
           .chat-panel { height: 300px !important; }
+        }
+        @media (max-height: 500px) and (orientation: landscape) {
+          .stream-room-body { flex-direction: row; }
+          .chat-panel { width: min(38vw, 320px) !important; height: auto !important; }
+          .main-content { padding: 6px; min-height: 0; }
         }
       `}</style>
     </div>

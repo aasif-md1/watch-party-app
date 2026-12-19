@@ -95,10 +95,20 @@ io.on("connection", (socket) => {
   // ROOM CREATION
   // ========================
 
-  socket.on("create_room", (data) => {
+  socket.on("lookup_room", (id, reply) => {
+    if (typeof reply !== "function") return;
+    const room = typeof id === "string" && rooms.get(id);
+    reply(room ? { roomType: room.roomType } : null);
+  });
+
+  socket.on("create_room", (data, reply) => {
     try {
       if (!data || !data.roomId || !data.hostUserId) return;
       const { roomId, hostUserId, hostUsername, roomType, videoUrl } = data;
+      if (rooms.has(roomId)) {
+        if (typeof reply === "function") reply(false);
+        return;
+      }
       console.log(`[CREATE_ROOM] Room ${roomId} created by host ${hostUsername} (${hostUserId})`);
 
       // Cancel any pending cleanup timer for this room
@@ -121,6 +131,7 @@ io.on("connection", (socket) => {
         isScreenSharing: false,
         messages: [],
       });
+      if (typeof reply === "function") reply(true);
     } catch (err) {
       console.error("create_room error:", err);
     }
@@ -142,6 +153,14 @@ io.on("connection", (socket) => {
       const userId = typeof roomData === "object" ? (roomData.userId || socket.id) : socket.id;
       const isHost = typeof roomData === "object" ? !!roomData.isHost : false;
 
+      const previous = socketUserMap.get(socket.id);
+      if (previous && (previous.roomId !== roomId || previous.userId !== userId)) {
+        leaveRoom("switched rooms");
+      }
+      if (!rooms.has(roomId) && !isHost) {
+        socket.emit("room_unavailable", { roomId });
+        return;
+      }
       socket.join(roomId);
 
       // Cancel any pending 10-minute cleanup timer for this room
@@ -152,8 +171,6 @@ io.on("connection", (socket) => {
       }
 
       if (!rooms.has(roomId)) {
-        // If room does not exist yet (e.g. joined via direct link): ONLY assign hostId if user has genuine isHost token!
-        // If a guest/friend joins before creator, hostId stays null until genuine creator joins!
         rooms.set(roomId, {
           roomType,
           hostId: isHost ? userId : null,
@@ -176,7 +193,7 @@ io.on("connection", (socket) => {
         } else if (isHost && currentRoom.hostId === userId) {
           console.log(`Creator ${userId} rejoined their room ${roomId}`);
         }
-        if (incomingUrl && currentRoom.videoUrl !== incomingUrl) {
+        if (isHost && currentRoom.hostId === userId && incomingUrl && !currentRoom.videoUrl) {
           currentRoom.videoUrl = incomingUrl;
           currentRoom.seekTime = 0;
         }
@@ -625,13 +642,14 @@ io.on("connection", (socket) => {
   // DISCONNECT & CLEANUP
   // ========================
 
-  socket.on("disconnect", (reason) => {
+  function leaveRoom(reason) {
     try {
       console.log(`User Disconnected: ${socket.id}, reason: ${reason}`);
 
       const mapping = socketUserMap.get(socket.id);
       if (mapping) {
         const { roomId, userId } = mapping;
+        socket.leave(roomId);
         socketUserMap.delete(socket.id);
 
         const room = rooms.get(roomId);
@@ -690,7 +708,11 @@ io.on("connection", (socket) => {
     } catch (err) {
       console.error("disconnect error:", err);
     }
+  }
+  socket.on("leave_room", roomId => {
+    if (socketUserMap.get(socket.id)?.roomId === roomId) leaveRoom("left room");
   });
+  socket.on("disconnect", leaveRoom);
 });
 
 const PORT = process.env.PORT || 5000;

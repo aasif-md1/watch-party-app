@@ -39,8 +39,8 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
       isAccentRed: true,
       title: isHinglish ? "Synchronized Playback" : "Synchronized Playback",
       desc: isHinglish
-        ? "Sub-second sync engine har viewer ko exact same frame par lock rakhta hai bina kisi lag ke."
-        : "Watch YouTube videos together in perfect sync. Sub-second engine keeps every viewer locked to the same second."
+        ? "Sabke player par play, pause aur seek saath mein update hote hain."
+        : "Play, pause, or skip ahead. Your friends’ players follow along."
     },
     {
       num: "04",
@@ -65,10 +65,10 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
     {
       num: "02",
       isAccentRed: false,
-      title: isHinglish ? "Netflix, Prime ya Movie Stream" : "Stream Any Movie or Tab",
+      title: isHinglish ? "Tab ka audio share karo" : "Include tab audio",
       desc: isHinglish
-        ? "Netflix, Prime Video, Disney+ ya local video files HD video aur clear system audio ke saath stream karo."
-        : "Stream Netflix, Prime Video, Disney+, or local MKV/MP4 files with crisp 1080p and native system audio."
+        ? "Browser tab select karo aur Share tab audio on karo. Kuch services screen capture block karti hain."
+        : "Choose a browser tab and enable Share tab audio so everyone can hear it."
     },
     {
       num: "03",
@@ -178,6 +178,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
           >
             <button
               type="button"
+              aria-pressed={mode === 0}
               onClick={() => switchMode(0)}
               style={{
                 display: "inline-flex",
@@ -200,6 +201,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
 
             <button
               type="button"
+              aria-pressed={mode === 1}
               onClick={() => switchMode(1)}
               style={{
                 display: "inline-flex",
@@ -282,7 +284,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",
-                aspectRatio: "183 / 118",
+                minHeight: "clamp(200px, 14vw, 240px)",
                 position: "relative",
                 overflow: "hidden",
                 scrollSnapAlign: "start",
@@ -343,9 +345,9 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
               {/* Description — muted grey */}
               <p
                 style={{
-                  fontSize: "0.72rem",
+                  fontSize: "0.86rem",
                   lineHeight: 1.45,
-                  color: "rgba(255, 255, 255, 0.5)",
+                  color: "rgba(255, 255, 255, 0.72)",
                   margin: 0,
                   position: "relative",
                   zIndex: 2

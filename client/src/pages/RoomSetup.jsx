@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { InviteActions } from "../components/RoomInvite";
+import { parseInvite } from "../roomInvite";
 import { nanoid } from "nanoid";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../hooks/useAuth";
@@ -11,8 +13,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
-  Copy,
-  CheckCheck,
   Lock,
   X,
   AlertCircle,
@@ -173,6 +173,7 @@ function DataPixelArcBackground() {
   };
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext("webgl", {
@@ -345,8 +346,8 @@ const getInputStyle = (isMobile) => ({
   border: "1px solid rgba(255, 255, 255, 0.18)",
   borderRadius: "8px",
   color: "#FFFFFF",
-  fontSize: isMobile ? "0.85rem" : "0.92rem",
-  outline: "none",
+  fontSize: isMobile ? "1rem" : "0.92rem",
+  outlineColor: "#ff3045",
   backdropFilter: "blur(4px)",
   transition: "border-color 0.2s ease",
   boxSizing: "border-box",
@@ -375,16 +376,18 @@ const RoomSetup = () => {
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [roomMode, setRoomMode] = useState("youtube");
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(() => localStorage.getItem("wp_username") || "");
   const [videoUrl, setVideoUrl] = useState("");
-  const [joinRoomId, setJoinRoomId] = useState("");
+  const [joinRoomId, setJoinRoomId] = useState(searchParams.get("id") || "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(searchParams.has("expired") ? "This room has expired. Ask your host for a new link." : "");
   const [linkError, setLinkError] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
   // Room created state
   const [generatedRoomId, setGeneratedRoomId] = useState("");
   const [showRoomCreated, setShowRoomCreated] = useState(false);
-  const [copied, setCopied] = useState(false);
+
 
   // Login state
   const [showLoginOverlay, setShowLoginOverlay] = useState(false);
@@ -403,16 +406,15 @@ const RoomSetup = () => {
       const action = pendingAction.current;
       pendingAction.current = null;
       setShowLoginOverlay(false);
-      setTimeout(() => {
-        if (action === "create") executeCreateRoom();
-        else if (action === "join") executeJoinRoom();
-      }, 100);
+      if (action === "create") executeCreateRoom();
+      else if (action === "join") executeJoinRoom();
     }
   }, [user]);
 
   const handleVideoUrlChange = (e) => {
-    const val = e.target.value;
+    const val = e.target.value.trim();
     setVideoUrl(val);
+    setError("");
     if (val && !isValidYouTubeUrl(val)) {
       setLinkError("Please enter a valid YouTube video link");
     } else {
@@ -421,13 +423,14 @@ const RoomSetup = () => {
   };
 
   const validateCreateFields = () => {
+    setError("");
     if (!username.trim()) {
-      alert("Please enter a username!");
+      setError("Please enter your nickname.");
       return false;
     }
     if (roomMode === "youtube") {
       if (!videoUrl) {
-        alert("Please enter a YouTube video link!");
+        setError("Paste a YouTube video link to start.");
         return false;
       }
       if (!isValidYouTubeUrl(videoUrl)) {
@@ -438,93 +441,49 @@ const RoomSetup = () => {
     return true;
   };
 
-  const validateJoinFields = () => {
-    if (!username.trim()) {
-      alert("Please enter a username!");
-      return false;
-    }
-    if (roomMode === "youtube") {
-      if (!joinRoomId || !videoUrl) {
-        alert("Room ID and YouTube link cannot be empty!");
-        return false;
-      }
-      if (!isValidYouTubeUrl(videoUrl)) {
-        setLinkError("Please enter a valid YouTube video link");
-        return false;
-      }
-    } else {
-      if (!joinRoomId) {
-        alert("Room ID cannot be empty!");
-        return false;
-      }
-    }
-    return true;
-  };
-
-  const executeCreateRoom = useCallback(() => {
+  const executeCreateRoom = useCallback(async () => {
     const newId = nanoid();
-    setGeneratedRoomId(newId);
-    setCopied(false);
-    setShowRoomCreated(true);
-
     const trimmedUsername = username.trim() || "Host";
     localStorage.setItem("wp_username", trimmedUsername);
 
     // Dedicated unique hostUserId tied to this created room
     const hostUserId = `host_${user?.uid ? user.uid.substring(0, 6) + '_' : ''}${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
 
-    // Store strictly in this tab's sessionStorage — never leak to other tabs via localStorage!
-    sessionStorage.setItem(`wp_host_${newId}`, hostUserId);
-    sessionStorage.setItem("wp_userId", hostUserId);
-    sessionStorage.setItem(`wp_tab_uid_${newId}`, hostUserId);
-    localStorage.removeItem(`wp_host_${newId}`);
-
-    // Register room on server right now so that even if friend joins in the next millisecond, server already knows the genuine hostId
-    if (socket) {
-      socket.emit("create_room", {
+    setBusy(true);
+    try {
+      const created = await socket.timeout(45000).emitWithAck("create_room", {
         roomId: newId,
         hostUserId,
         hostUsername: trimmedUsername,
         roomType: roomMode,
         videoUrl: roomMode === "youtube" ? videoUrl : "",
       });
+      if (!created) return setError("Could not create this room. Please try again.");
+      sessionStorage.setItem(`wp_host_${newId}`, hostUserId);
+      setGeneratedRoomId(newId);
+      setShowRoomCreated(true);
+    } catch {
+      setError("The server is taking a while to connect. Please try again.");
+    } finally {
+      setBusy(false);
     }
   }, [username, user, roomMode, videoUrl, socket]);
 
-  const executeJoinRoom = useCallback(() => {
-    const trimmedUsername = username.trim() || "Watcher";
-    localStorage.setItem("wp_username", trimmedUsername);
-
-    // Distinct unique participant ID for this tab so multiple tabs or devices never collide
-    const joinUserId = `guest_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
-    sessionStorage.setItem(`wp_tab_uid_${joinRoomId}`, joinUserId);
-    sessionStorage.setItem("wp_userId", joinUserId);
-
-    // Ensure joining participant is not marked as host
-    sessionStorage.removeItem(`wp_host_${joinRoomId}`);
-    localStorage.removeItem(`wp_host_${joinRoomId}`);
-
-    // Mobile auto-landscape fullscreen on join (user gesture tap)
-    if (window.innerWidth < 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      try {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock("landscape").catch(() => {});
-        }
-      } catch (e) {}
+  const executeJoinRoom = useCallback(async () => {
+    const id = parseInvite(joinRoomId);
+    setBusy(true);
+    try {
+      const result = await socket.timeout(45000).emitWithAck("lookup_room", id);
+      if (!result) return setError("Room not found. Check the ID or ask for a new invite.");
+      localStorage.setItem("wp_username", username.trim());
+      localStorage.setItem("wp_roomMode", result.roomType);
+      navigate(`/${result.roomType === "youtube" ? "stream" : "screen"}/${id}`);
+    } catch {
+      setError("Could not reach the room server. Please try again.");
+    } finally {
+      setBusy(false);
     }
-
-    if (roomMode === "youtube") {
-      localStorage.setItem("wp_videoUrl", videoUrl);
-      localStorage.setItem("wp_roomMode", "youtube");
-      navigate(`/stream/${joinRoomId}`);
-    } else {
-      localStorage.setItem("wp_roomMode", "screenshare");
-      navigate(`/screen/${joinRoomId}`);
-    }
-  }, [roomMode, videoUrl, joinRoomId, navigate, username]);
+  }, [socket, joinRoomId, navigate, username]);
 
   const handleCreate = () => {
     if (!validateCreateFields()) return;
@@ -537,7 +496,9 @@ const RoomSetup = () => {
   };
 
   const handleJoin = () => {
-    if (!validateJoinFields()) return;
+    setError("");
+    if (!username.trim()) return setError("Please enter your nickname.");
+    if (!parseInvite(joinRoomId)) return setError("Enter a valid room ID or WatchParty invite link.");
     if (!user) {
       pendingAction.current = "join";
       setShowLoginOverlay(true);
@@ -558,20 +519,8 @@ const RoomSetup = () => {
     sessionStorage.setItem("wp_userId", hostUserId);
     localStorage.removeItem(`wp_host_${generatedRoomId}`);
 
-    // Mobile auto-landscape fullscreen on enter (user gesture tap)
-    if (window.innerWidth < 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      try {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock("landscape").catch(() => {});
-        }
-      } catch (e) {}
-    }
-
     if (roomMode === "youtube") {
-      localStorage.setItem("wp_videoUrl", videoUrl);
+      sessionStorage.setItem(`wp_video_${generatedRoomId}`, videoUrl);
       localStorage.setItem("wp_roomMode", "youtube");
       navigate(`/stream/${generatedRoomId}`);
     } else {
@@ -580,32 +529,17 @@ const RoomSetup = () => {
     }
   };
 
-  const copyRoomId = async () => {
-    try {
-      await navigator.clipboard.writeText(generatedRoomId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = generatedRoomId;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   const handleGoogleLogin = async () => {
     try {
       await signInWithGoogle();
     } catch (err) {
-      console.error("Login failed:", err);
+      pendingAction.current = null;
+      setShowLoginOverlay(false);
+      setError(err.code === "auth/popup-closed-by-user" ? "Sign-in cancelled. Try again when you’re ready." : "Could not sign in. Allow pop-ups and try again.");
     }
   };
 
-  /* ─── Mode Switcher (shared between tabs) ─── */
+  /* Room creation mode */
   const ModeSwitcher = () => (
     <div style={{ display: "flex", gap: "8px", marginBottom: isMobile ? "12px" : "20px" }}>
       {[
@@ -617,9 +551,11 @@ const RoomSetup = () => {
         return (
           <button
             key={m.key}
+            disabled={busy}
             type="button"
             onClick={() => {
               setRoomMode(m.key);
+              setError("");
               setLinkError("");
             }}
             style={{
@@ -759,7 +695,8 @@ const RoomSetup = () => {
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setActiveTab(tab.key)}
+                    disabled={busy}
+                    onClick={() => { setActiveTab(tab.key); setError(""); }}
                     style={{
                       flex: 1,
                       display: "flex",
@@ -846,8 +783,11 @@ const RoomSetup = () => {
                       <input
                         style={getInputStyle(isMobile)}
                         placeholder="e.g. CinemaFan"
+                        maxLength={25}
+                        aria-label="Your nickname"
+                        disabled={busy}
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => { setUsername(e.target.value); setError(""); }}
                         onFocus={(e) =>
                           (e.target.style.borderColor = "#E50914")
                         }
@@ -870,6 +810,8 @@ const RoomSetup = () => {
                               : "rgba(255, 255, 255, 0.18)",
                           }}
                           placeholder="https://www.youtube.com/watch?v=..."
+                          aria-label="YouTube video link"
+                          disabled={busy}
                           value={videoUrl}
                           onChange={handleVideoUrlChange}
                           onFocus={(e) => {
@@ -909,13 +851,15 @@ const RoomSetup = () => {
                       >
                         {isMobile
                           ? "Note: Phone me screen share support nahi karta hai. Phone se aap dusro ki shared screen dekh sakte hain."
-                          : "You can select a browser tab, window, or entire desktop once the room starts."}
+                          : "For sound, choose a browser tab and turn on Share tab audio when you start sharing."}
                       </div>
                     )}
 
+                    {error && <p role="alert" style={{ color: "#ff8993", marginBottom: 12, fontSize: 14 }}>{error}</p>}
                     {/* Submit */}
                     <motion.button
                       type="submit"
+                      disabled={busy}
                       whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.98 }}
                       style={{
@@ -938,7 +882,7 @@ const RoomSetup = () => {
                       }}
                     >
                       <Play size={isMobile ? 14 : 16} fill="#FFFFFF" />
-                      <span>Create Watch Room</span>
+                      <span>{busy ? "Creating…" : "Create Watch Room"}</span>
                     </motion.button>
                   </form>
                 </motion.div>
@@ -990,7 +934,7 @@ const RoomSetup = () => {
                       lineHeight: 1.5,
                     }}
                   >
-                    Share this Room ID with your friends to join the watch party.
+                    Send the invite link or room ID to your friends.
                   </p>
 
                   {/* Room ID display */}
@@ -1020,7 +964,7 @@ const RoomSetup = () => {
                         fontFamily: "monospace",
                         fontSize: isMobile ? "1.05rem" : "1.2rem",
                         fontWeight: "600",
-                        color: "#E50914",
+                        color: "#ff6677",
                         letterSpacing: "0.04em",
                         wordBreak: "break-all",
                       }}
@@ -1029,6 +973,7 @@ const RoomSetup = () => {
                     </span>
                   </div>
 
+                  <InviteActions roomId={generatedRoomId} />
                   {/* Actions */}
                   <div
                     style={{
@@ -1037,42 +982,6 @@ const RoomSetup = () => {
                       flexDirection: isMobile ? "column" : "row",
                     }}
                   >
-                    <button
-                      type="button"
-                      onClick={copyRoomId}
-                      style={{
-                        flex: 1,
-                        padding: "12px 18px",
-                        borderRadius: "10px",
-                        background: copied
-                          ? "rgba(74, 222, 128, 0.15)"
-                          : "rgba(255, 255, 255, 0.08)",
-                        border: copied
-                          ? "1px solid #4ADE80"
-                          : "1px solid rgba(255, 255, 255, 0.15)",
-                        color: copied ? "#4ADE80" : "#FFFFFF",
-                        fontSize: "0.88rem",
-                        fontWeight: "700",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px",
-                        transition: "background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
-                      }}
-                    >
-                      {copied ? (
-                        <>
-                          <CheckCheck size={16} />
-                          <span>Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={16} />
-                          <span>Copy ID</span>
-                        </>
-                      )}
-                    </button>
 
                     <motion.button
                       whileHover={{ scale: 1.02 }}
@@ -1143,7 +1052,7 @@ const RoomSetup = () => {
                         fontFamily: "Inter, sans-serif",
                       }}
                     >
-                      Join with Room ID
+                      Join a room
                     </h2>
                     <p
                       style={{
@@ -1153,8 +1062,7 @@ const RoomSetup = () => {
                         lineHeight: 1.4,
                       }}
                     >
-                      Enter the Room ID shared by your friend to join the
-                      synchronized watch session.
+                      Paste an invite link or room ID. We’ll find the right room for you.
                     </p>
                   </div>
 
@@ -1164,7 +1072,6 @@ const RoomSetup = () => {
                       handleJoin();
                     }}
                   >
-                    <ModeSwitcher />
 
                     {/* Nickname */}
                     <div style={{ marginBottom: isMobile ? "10px" : "16px" }}>
@@ -1172,8 +1079,11 @@ const RoomSetup = () => {
                       <input
                         style={getInputStyle(isMobile)}
                         placeholder="e.g. CinemaFan"
+                        maxLength={25}
+                        aria-label="Your nickname"
+                        disabled={busy}
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => { setUsername(e.target.value); setError(""); }}
                         onFocus={(e) =>
                           (e.target.style.borderColor = "#E50914")
                         }
@@ -1184,74 +1094,24 @@ const RoomSetup = () => {
                       />
                     </div>
 
-                    {/* Room ID */}
-                    <div
-                      style={{
-                        marginBottom:
-                          isMobile
-                            ? "10px"
-                            : roomMode === "youtube"
-                            ? "16px"
-                            : "22px",
-                      }}
-                    >
-                      <label style={labelStyle}>Room ID</label>
+                    <div style={{ marginBottom: 20 }}>
+                      <label style={labelStyle} htmlFor="room-invite">Invite link or room ID</label>
                       <input
+                        id="room-invite"
                         style={getInputStyle(isMobile)}
-                        placeholder="Paste Room ID here..."
+                        placeholder="Paste a link or room ID"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        disabled={busy}
                         value={joinRoomId}
-                        onChange={(e) => setJoinRoomId(e.target.value)}
-                        onFocus={(e) =>
-                          (e.target.style.borderColor = "#E50914")
-                        }
-                        onBlur={(e) =>
-                          (e.target.style.borderColor =
-                            "rgba(255, 255, 255, 0.18)")
-                        }
+                        onChange={e => { setJoinRoomId(e.target.value); setError(""); }}
                       />
                     </div>
-
-                    {/* YouTube Link (if youtube mode) */}
-                    {roomMode === "youtube" && (
-                      <div style={{ marginBottom: isMobile ? "14px" : "22px" }}>
-                        <label style={labelStyle}>YouTube Video Link</label>
-                        <input
-                          style={{
-                            ...getInputStyle(isMobile),
-                            borderColor: linkError
-                              ? "#E50914"
-                              : "rgba(255, 255, 255, 0.18)",
-                          }}
-                          placeholder="https://www.youtube.com/watch?v=..."
-                          value={videoUrl}
-                          onChange={handleVideoUrlChange}
-                          onFocus={(e) => {
-                            if (!linkError)
-                              e.target.style.borderColor = "#E50914";
-                          }}
-                          onBlur={(e) => {
-                            if (!linkError)
-                              e.target.style.borderColor =
-                                "rgba(255, 255, 255, 0.18)";
-                          }}
-                        />
-                        {linkError && (
-                          <p
-                            style={{
-                              color: "#E50914",
-                              fontSize: "0.75rem",
-                              margin: "5px 0 0 2px",
-                            }}
-                          >
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}><AlertCircle size={13} strokeWidth={1.5} /> {linkError}</span>
-                          </p>
-                        )}
-                      </div>
-                    )}
-
+                    {error && <p role="alert" style={{ color: "#ff8993", marginBottom: 12, fontSize: 14 }}>{error}</p>}
                     {/* Submit */}
                     <motion.button
                       type="submit"
+                      disabled={busy}
                       whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.98 }}
                       style={{
@@ -1273,7 +1133,7 @@ const RoomSetup = () => {
                         transition: "box-shadow 0.2s ease",
                       }}
                     >
-                      <span>Join Room</span>
+                      <span>{busy ? "Joining…" : "Join Room"}</span>
                       <ArrowRight size={isMobile ? 14 : 16} />
                     </motion.button>
                   </form>
@@ -1314,6 +1174,9 @@ const RoomSetup = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 14 }}
               transition={{ type: "spring", stiffness: 450, damping: 30 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Sign in to continue"
               onClick={(e) => e.stopPropagation()}
               style={{
                 width: "100%",
