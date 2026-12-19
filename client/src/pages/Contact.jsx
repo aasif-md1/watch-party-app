@@ -1,7 +1,6 @@
 import { CONTACT_EMAIL } from "../contact";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import {
   Mail,
   MessageSquare,
@@ -64,14 +63,6 @@ export default function Contact() {
 
   return (
     <div style={{ background: "#08080A", color: "#FFFFFF", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Helmet>
-        <title>Contact Us — WatchParty Support</title>
-        <meta
-          name="description"
-          content="Get in touch with the WatchParty team. Contact support for bug reports, feature requests, partnership inquiries, or general questions."
-        />
-      </Helmet>
-
       <Navbar
         user={user}
         authLoading={authLoading}

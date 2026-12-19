@@ -3,12 +3,11 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "../../components/BrandLogo";
 
 export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
-  const [detectedMobile, setDetectedMobile] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth < 768 : false
-  );
+  const [detectedMobile, setDetectedMobile] = useState(false);
   useEffect(() => {
     if (isMobileProp !== undefined) return;
     const onResize = () => setDetectedMobile(window.innerWidth < 768);
+    onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [isMobileProp]);

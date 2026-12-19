@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import {
   Shield,
   Radio,
@@ -31,53 +30,45 @@ export default function About() {
     },
     {
       icon: <Zap size={22} style={{ color: "#FF1028" }} />,
-      title: "Sub-Second WebSocket Sync",
-      desc: "Low-latency Socket.io event distribution relays play, pause, seek, and playback rate actions in real time."
+      title: "Playback sync",
+      desc: "When a participant presses play, pauses or seeks, WatchParty sends that action to the other players."
     },
     {
       icon: <Tv size={22} style={{ color: "#FF1028" }} />,
       title: "Direct YouTube API",
-      desc: "Official Google YouTube IFrame embeds. Zero pirated streaming — creators receive 100% of their views and ad impressions."
+      desc: "YouTube videos play in the embedded YouTube player on each device."
     },
     {
       icon: <Lock size={22} style={{ color: "#FF1028" }} />,
       title: "Volatile In-Memory Privacy",
-      desc: "Chat messages and room states live strictly in server RAM. When a room disbands, everything is permanently purged from memory."
+      desc: "The server keeps room state in memory and schedules cleanup after the last participant leaves."
     }
   ];
 
-  const comparisonProblems = [
+  const roomTips = [
     {
-      title: "The Extension Headache",
-      sub: "Teleparty, Scener & Browser Add-ons",
-      bad: "Constantly breaks with Chrome updates, requires invasive permissions to read all your browsing data, and forces every single friend to install and configure software before watching.",
-      good: "WatchParty is a pure web link. Send the URL to a friend, they click it, and they're watching with you in 2 seconds. Nothing to install, nothing to break."
+      title: "Watch the same YouTube video",
+      sub: "YouTube Party",
+      scenario: "A friend wants to watch on a phone, and you want to keep your desktop private.",
+      steps: "Paste a YouTube link when creating the room. Each viewer streams the video directly from YouTube at a quality their connection can handle."
     },
     {
-      title: "The Bandwidth & Quality Trap",
-      sub: "Discord / Zoom Screen Sharing",
-      bad: "Screen sharing a video over Discord strains the host's upload bandwidth, drops resolution down to 720p or 30fps, and causes terrible audio desync.",
-      good: "In YouTube Mode, every participant streams full 1080p/4K directly from Google's edge servers. The host only sends tiny 50-byte sync signals, using virtually zero upload bandwidth."
+      title: "Share a browser tab",
+      sub: "Screen Share",
+      scenario: "You want to show friends a video that you have permission to share, with its original sound.",
+      steps: "Create a Screen Share room on a computer. Choose the tab playing the video and enable tab audio. Some services block screen capture."
     },
     {
-      title: "The Mandatory Sign-Up Wall",
-      sub: "Legacy Social Video Sites",
-      bad: "Forcing friends to create an account, verify emails, remember passwords, and enter personal details just to watch a quick 10-minute video together.",
-      good: "Guests can jump into any room with just a nickname — no signup required. Optional 1-click Google Sign-In is available for those who want their avatar and room ownership preserved."
+      title: "Join a friend’s room",
+      sub: "Invite link or room ID",
+      scenario: "Your friend sent a room ID instead of a video link.",
+      steps: "Select Join a room, enter the ID and choose your nickname. Sign in with Google if asked. The room already knows what you are watching."
     }
   ];
 
 
   return (
     <div style={{ background: "#080809", color: "#FFFFFF", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Helmet>
-        <title>About WatchParty — Real-Time Synchronized Cinema</title>
-        <meta
-          name="description"
-          content="Learn about WatchParty: our mission, the real WebSocket sync engine, peer-to-peer WebRTC screen sharing, and how we engineered a zero-install social cinema platform."
-        />
-      </Helmet>
-
       {/* Shared Navbar */}
       <Navbar
         user={user}
@@ -122,7 +113,7 @@ export default function About() {
               </h1>
 
               <p style={{ fontSize: "1.12rem", lineHeight: 1.7, color: "rgba(255,255,255,0.75)", margin: 0 }}>
-                WatchParty was built out of a simple, modern frustration: watching a video with friends online shouldn't require downloading buggy browser extensions, buying monthly subscriptions, or tolerating laggy Discord screen shares. We engineered a pure, web-native synchronization platform where anyone can create a room, share a link, and watch together in real time.
+                WatchParty lets friends watch together from different places. Create a room, send a link and stay in touch through chat, reactions or a video call while you watch.
               </p>
             </div>
           </div>
@@ -186,13 +177,13 @@ export default function About() {
           <section style={{ marginBottom: "80px" }}>
             <div style={{ marginBottom: "32px", maxWidth: "800px" }}>
               <div style={{ fontSize: "0.8rem", fontWeight: "700", color: "#FF1028", marginBottom: "8px" }}>
-                Why We Built It
+                Getting started
               </div>
               <h2 className="font-heading" style={{ fontSize: "2.1rem", fontWeight: "600", margin: "0 0 12px 0", letterSpacing: "-0.02em" }}>
-                The Real Problems with Other Solutions
+                Which room should I choose?
               </h2>
               <p style={{ fontSize: "1rem", color: "rgba(255,255,255,0.65)", margin: 0, lineHeight: 1.6 }}>
-                Every existing watch party tool comes with unnecessary friction. Here is why WatchParty was engineered with a completely different approach:
+                Choose YouTube Party for a shared video link or Screen Share to broadcast a tab from your computer.
               </p>
             </div>
 
@@ -203,7 +194,7 @@ export default function About() {
                 gap: "24px"
               }}
             >
-              {comparisonProblems.map((prob, idx) => (
+              {roomTips.map((prob, idx) => (
                 <div
                   key={idx}
                   style={{
@@ -227,19 +218,19 @@ export default function About() {
 
                   <div style={{ background: "rgba(255, 255, 255, 0.03)", borderLeft: "3px solid #FF5252", padding: "14px 16px", borderRadius: "0 8px 8px 0" }}>
                     <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#FF5252", marginBottom: "4px" }}>
-                      Common Problem
+                      When to use it
                     </div>
                     <p style={{ margin: 0, fontSize: "0.88rem", color: "rgba(255,255,255,0.65)", lineHeight: 1.55 }}>
-                      {prob.bad}
+                      {prob.scenario}
                     </p>
                   </div>
 
                   <div style={{ background: "rgba(34, 197, 94, 0.05)", borderLeft: "3px solid #22c55e", padding: "14px 16px", borderRadius: "0 8px 8px 0" }}>
                     <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "#22c55e", marginBottom: "4px" }}>
-                      WatchParty Architecture
+                      How it works
                     </div>
                     <p style={{ margin: 0, fontSize: "0.88rem", color: "rgba(255,255,255,0.82)", lineHeight: 1.55 }}>
-                      {prob.good}
+                      {prob.steps}
                     </p>
                   </div>
                 </div>
@@ -269,7 +260,7 @@ export default function About() {
                   <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>1. WebSocket Event Protocol</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: 0 }}>
-                  Whenever a participant pauses, resumes, or skips to an epic moment, that exact command is instantly broadcast to all room members in milliseconds over bi-directional WebSocket connections, keeping everyone locked in the exact same frame.
+                  Playback updates travel through the room server. Viewers can receive an update at slightly different times depending on their connections.
                 </p>
               </div>
 
@@ -280,13 +271,13 @@ export default function About() {
                   <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>2. Smart Drift Compensation</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: "0 0 14px 0" }}>
-                  Natural internet jitter causes tiny millisecond differences between viewers. A naive sync app would constantly force <code style={{ color: "#FF1028" }}>seekTo()</code>, causing unbearable audio stutter.
+                  Small timing differences are common while a video loads. Correcting every small difference can interrupt playback.
                 </p>
                 <div style={{ background: "#060608", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "14px", fontSize: "0.85rem", color: "rgba(255,255,255,0.8)", marginBottom: "14px" }}>
                   <strong>Drift Logic:</strong> If local playback differs from the broadcast by <strong>&lt; 1.5 seconds</strong>, playback continues naturally without pausing. If drift exceeds 1.5s, the player seamlessly snaps to the target timestamp.
                 </div>
                 <p style={{ fontSize: "0.88rem", lineHeight: 1.6, color: "rgba(255,255,255,0.6)", margin: 0 }}>
-                  This guarantees buttery-smooth, stutter-free viewing even on varying mobile or Wi-Fi networks.
+                  If a device is buffering, try pausing together until the player is ready.
                 </p>
               </div>
 
@@ -300,8 +291,8 @@ export default function About() {
                   WatchParty supports two completely distinct media synchronization modes:
                 </p>
                 <ul style={{ margin: 0, paddingLeft: "20px", fontSize: "0.88rem", color: "rgba(255,255,255,0.7)", display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <li><strong>YouTube IFrame Embed API:</strong> Coordinates synchronized playback of any public YouTube video. Video streams directly from Google's edge CDN, protecting creator ad revenue and rights.</li>
-                  <li><strong>WebRTC Screen Share:</strong> Captures any application window, browser tab, or desktop screen with hardware-accelerated audio pass-through, encrypted end-to-end via DTLS/SRTP.</li>
+                  <li>In a YouTube Party, every participant loads the embedded video. The video owner must allow embedding.</li>
+                  <li>Screen sharing uses WebRTC. The presenter selects what to share using the browser’s built-in picker.</li>
                 </ul>
               </div>
 
@@ -309,7 +300,7 @@ export default function About() {
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", padding: "28px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", color: "#FF1028" }}>
                   <Shield size={20} />
-                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>4. Zero-Storage Ephemeral Rooms</span>
+                  <span style={{ fontWeight: "600", fontSize: "1.15rem", color: "#FFFFFF" }}>4. Room lifetime</span>
                 </div>
                 <p style={{ fontSize: "0.92rem", lineHeight: 1.65, color: "rgba(255,255,255,0.72)", margin: "0 0 12px 0" }}>
                   Unlike messaging apps or social networks, WatchParty is built on ephemeral architecture:
@@ -318,7 +309,7 @@ export default function About() {
                   <strong>Zero Chat Persistence:</strong> Room chat messages, emoji reactions, and video state exist exclusively in volatile server RAM. We do not write your chat logs to disk or any database.
                 </div>
                 <p style={{ fontSize: "0.88rem", lineHeight: 1.6, color: "rgba(255,255,255,0.6)", margin: 0 }}>
-                  When the host disbands or everyone leaves, all memory buffers for that room are instantly dereferenced and purged.
+                  After the last person leaves, the server waits ten minutes before clearing the room. Rejoining during that period cancels cleanup.
                 </p>
               </div>
             </div>
@@ -347,7 +338,7 @@ export default function About() {
                     1. Creator Respect & Compliance
                   </div>
                   <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)" }}>
-                    We never rip, download, or re-stream copyrighted media. Creators retain 100% of their views and monetization on YouTube.
+                    YouTube videos play through the official player. Only share content you have permission to show.
                   </p>
                 </div>
                 <div>
@@ -363,7 +354,7 @@ export default function About() {
                     3. Frictionless Experience
                   </div>
                   <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)" }}>
-                    Anyone should be able to join with a single click. We will never hide basic watch party features behind paywalls or subscriptions.
+                    WatchParty is free to use. Sign in with Google to create or join a room.
                   </p>
                 </div>
               </div>

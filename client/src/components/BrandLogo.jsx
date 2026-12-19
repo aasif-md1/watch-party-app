@@ -95,7 +95,7 @@ export const BrandLogo = ({
         src="/logo_navbar.webp"
         alt="WatchParty Logo"
         height={numSize}
-        fetchPriority="high"
+        fetchpriority="high"
         decoding="async"
         style={{
           height: `${numSize}px`,

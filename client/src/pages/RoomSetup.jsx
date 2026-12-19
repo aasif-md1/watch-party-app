@@ -376,7 +376,7 @@ const RoomSetup = () => {
   const initialTab = searchParams.get("action") === "join" ? "join" : "create";
 
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [roomMode, setRoomMode] = useState("youtube");
+  const [roomMode, setRoomMode] = useState(searchParams.get("mode") === "screenshare" ? "screenshare" : "youtube");
   const [username, setUsername] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [joinRoomId, setJoinRoomId] = useState(searchParams.get("id") || "");

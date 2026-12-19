@@ -9,7 +9,6 @@ import VideoChat from "../components/VideoChat";
 import { BrandLogo } from "../components/BrandLogo";
 import { MessageSquare, Video, Users, UserMinus, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Helmet } from "react-helmet-async";
 
 const StreamRoom = () => {
   const { roomId } = useParams();
@@ -246,15 +245,6 @@ const StreamRoom = () => {
 
   return (
     <div className="stream-room-root">
-      <Helmet>
-        <title>YouTube Watch Party Room — WatchParty</title>
-        <meta
-          name="description"
-          content="Join the YouTube Watch Party room and watch videos together in sync with friends. Live chat and instant video sync."
-        />
-        <meta name="robots" content="noindex" />
-      </Helmet>
-
       {/* Header */}
       <header className="stream-room-header">
         <div className="header-left">

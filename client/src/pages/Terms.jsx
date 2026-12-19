@@ -1,7 +1,6 @@
 import { CONTACT_EMAIL } from "../contact";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import {
   ChevronRight,
   ShieldCheck,
@@ -65,14 +64,6 @@ export default function Terms() {
 
   return (
     <div style={{ background: "#080809", color: "#FFFFFF", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Helmet>
-        <title>Terms of Service & User Agreement — WatchParty</title>
-        <meta
-          name="description"
-          content="Review the official WatchParty Terms of Service. Clear, developer-grade legal terms governing real-time playback synchronization, YouTube API compliance, WebRTC screen sharing, and user responsibilities."
-        />
-      </Helmet>
-
       <Navbar
         user={user}
         authLoading={authLoading}

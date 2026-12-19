@@ -8,6 +8,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+const app = import.meta.env.SSR ? null : initializeApp(firebaseConfig);
+export const auth = app && getAuth(app);
 export const googleProvider = new GoogleAuthProvider();

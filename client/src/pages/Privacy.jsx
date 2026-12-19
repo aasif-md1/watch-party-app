@@ -1,7 +1,6 @@
 import { CONTACT_EMAIL } from "../contact";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import {
   ChevronRight,
   Lock,
@@ -61,14 +60,6 @@ export default function Privacy() {
 
   return (
     <div style={{ background: "#080809", color: "#FFFFFF", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Helmet>
-        <title>Privacy Policy & Data Protection — WatchParty</title>
-        <meta
-          name="description"
-          content="Comprehensive Privacy Policy for WatchParty. Learn how we handle ephemeral room communications, YouTube API compliance, WebRTC encryption, and user data rights."
-        />
-      </Helmet>
-
       <Navbar
         user={user}
         authLoading={authLoading}

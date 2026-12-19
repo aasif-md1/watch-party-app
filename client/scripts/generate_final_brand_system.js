@@ -113,71 +113,7 @@ async function buildBrandSystem() {
 
   console.log(`Saved logo_footer.png (${trimmedFooter.info.width}x${trimmedFooter.info.height})`);
 
-  // 5. RED APP ICON (Squircle with transparent outer corners)
-  console.log('5. Red App Squircle...');
-  const sqRaw = await sharp(imagePath)
-    .extract({ left: 50, top: 624, width: 148, height: 148 })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const sqBuf = Buffer.alloc(148 * 148 * 4);
-  for (let i = 0; i < 148 * 148; i++) {
-    const r = sqRaw.data[i * 3];
-    const g = sqRaw.data[i * 3 + 1];
-    const b = sqRaw.data[i * 3 + 2];
-    const maxVal = Math.max(r, g, b);
-
-    if (maxVal <= 14) {
-      sqBuf[i * 4] = 0;
-      sqBuf[i * 4 + 1] = 0;
-      sqBuf[i * 4 + 2] = 0;
-      sqBuf[i * 4 + 3] = 0;
-    } else if (maxVal >= 45) {
-      sqBuf[i * 4] = r;
-      sqBuf[i * 4 + 1] = g;
-      sqBuf[i * 4 + 2] = b;
-      sqBuf[i * 4 + 3] = 255;
-    } else {
-      const a = (maxVal - 14) / (45 - 14);
-      sqBuf[i * 4] = r;
-      sqBuf[i * 4 + 1] = g;
-      sqBuf[i * 4 + 2] = b;
-      sqBuf[i * 4 + 3] = Math.round(a * 255);
-    }
-  }
-
-  const appIconBuffer = await sharp(sqBuf, { raw: { width: 148, height: 148, channels: 4 } })
-    .png()
-    .toBuffer();
-
-  await sharp(appIconBuffer).resize(180, 180).png().toFile(path.join(publicDir, 'apple-touch-icon.png'));
-  await sharp(appIconBuffer).resize(192, 192).png().toFile(path.join(publicDir, 'pwa-192.png'));
-  await sharp(appIconBuffer).resize(512, 512).png().toFile(path.join(publicDir, 'pwa-512.png'));
-  console.log('Saved apple-touch-icon.png, pwa-192.png, pwa-512.png');
-
-  // 6. CRISP SQUIRCLE FAVICON
-  console.log('6. Favicons...');
-  const fSize = 256;
-  const squircleBaseSvg = Buffer.from(`
-    <svg width="${fSize}" height="${fSize}" viewBox="0 0 ${fSize} ${fSize}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="${fSize}" height="${fSize}" rx="56" fill="#0B0B0F" stroke="#25252A" stroke-width="8"/>
-    </svg>
-  `);
-
-  const pureSymbolPng = await sharp(trimmedSymbol.data, { raw: { width: trimmedSymbol.info.width, height: trimmedSymbol.info.height, channels: 4 } })
-    .resize(164, 164, { fit: 'contain' })
-    .png()
-    .toBuffer();
-
-  const faviconMaster = await sharp(squircleBaseSvg)
-    .composite([{ input: pureSymbolPng, gravity: 'center' }])
-    .png()
-    .toBuffer();
-
-  await sharp(faviconMaster).resize(64, 64).png().toFile(path.join(publicDir, 'favicon.png'));
-  await sharp(faviconMaster).resize(32, 32).png().toFile(path.join(publicDir, 'favicon-32x32.png'));
-  await sharp(faviconMaster).resize(16, 16).png().toFile(path.join(publicDir, 'favicon-16x16.png'));
-  console.log('Saved favicon.png, favicon-32x32.png, favicon-16x16.png');
+  await import("./icons.js");
 
   // 7. OPEN GRAPH SOCIAL SHARE BANNER (1200x630)
   console.log('7. Open Graph Banner...');

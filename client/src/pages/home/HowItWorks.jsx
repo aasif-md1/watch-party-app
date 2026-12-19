@@ -24,7 +24,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
       title: isHinglish ? "YouTube Link Paste Karo" : "Paste YouTube Link",
       desc: isHinglish
         ? "Koi bhi YouTube video link paste karo. Play, pause ya seek — sabhi doston ka playback perfect sync rehta hai."
-        : "Add any YouTube video you want to watch together. Play, pause, or seek — everyone follows in real time."
+        : "Choose YouTube Party and paste a link to a video that allows embedding."
     },
     {
       num: "02",
@@ -32,7 +32,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
       title: isHinglish ? "Room Banao ya Join Karo" : "Create or Join a Room",
       desc: isHinglish
         ? "Unique Room ID ke saath room create karo aur doston ko direct link bhej kar invite karo."
-        : "Create a room with a unique ID and share it. Friends join your watch party instantly with one click."
+        : "Pick a nickname, sign in with Google and send your friends the invite link."
     },
     {
       num: "03",
@@ -358,6 +358,10 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
             </div>
           );
         })}
+      </div>
+      <div className="guide-links">
+        <a href="/youtube-watch-party">YouTube watch party guide →</a>
+        <a href="/screen-share-with-audio">Share a screen with sound →</a>
       </div>
     </section>
   );

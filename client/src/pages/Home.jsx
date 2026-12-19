@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { useAuth } from "../hooks/useAuth";
 import { Navbar } from "./home/Navbar";
 import { Hero } from "./home/Hero";
@@ -14,7 +13,7 @@ import { InfoModal } from "./home/InfoModal";
 
 const Home = () => {
   const { user, loading: authLoading, signInWithGoogle, signOut, updateCustomName } = useAuth();
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [isMobile, setIsMobile] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [infoModalTab, setInfoModalTab] = useState("about");
 
@@ -22,6 +21,7 @@ const Home = () => {
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
+    check();
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -45,21 +45,6 @@ const Home = () => {
       {/* Subtle film grain texture overlay across page */}
       <div className="film-grain-overlay" aria-hidden="true" />
 
-      <Helmet>
-        <title>WatchParty — Watch Movies, Shows &amp; YouTube Together</title>
-        <meta
-          name="description"
-          content="Watch movies, anime, and YouTube together with friends in perfect frame-locked sync. Screen share any browser tab, enjoy live chat, and crystal-clear video calls with zero downloads."
-        />
-        <meta property="og:title" content="WatchParty — Watch Movies, Shows &amp; YouTube Together" />
-        <meta
-          property="og:description"
-          content="Watch movies, anime, and YouTube together with friends in perfect frame-locked sync. Screen share any browser tab, enjoy live chat, and crystal-clear video calls with zero downloads."
-        />
-        <meta property="og:url" content="https://watchparty.website/" />
-        <link rel="canonical" href="https://watchparty.website/" />
-      </Helmet>
-
       {/* 1. Header / Navbar matching reference mockup */}
       <Navbar
         user={user}
@@ -71,39 +56,22 @@ const Home = () => {
         isMobile={isMobile}
       />
 
-      {/* 2. Hero Section (2 Columns: Typography & CTA left, Space Video TV mockup right) */}
-      <Hero
-        openCreateModal={openCreateModal}
-        openJoinModal={openJoinModal}
-        isMobile={isMobile}
-      />
-
-      {/* 3. Feature Grid (4 clean equal cards in 1 row) */}
-      <FeatureGrid isMobile={isMobile} />
-
-      {/* 3.5 Cinematic Room Showcase (Inside The Theater - Live Leo Movie & Chat Preview) */}
-      <RoomShowcase
-        openCreateModal={openCreateModal}
-        openJoinModal={openJoinModal}
-        isMobile={isMobile}
-      />
-
-      {/* 4. How It Works Section ("Get Started in Seconds" with 4 steps) */}
-      <HowItWorks isMobile={isMobile} />
-
-      {/* 5. Frequently Asked Questions (FAQ) Section */}
-      <FaqSection
-        openCreateModal={openCreateModal}
-        openJoinModal={openJoinModal}
-        isMobile={isMobile}
-      />
-
-      {/* 6. Full-Width Crimson CTA Banner */}
-      <CtaBanner
-        openCreateModal={openCreateModal}
-        openJoinModal={openJoinModal}
-        isMobile={isMobile}
-      />
+      <main>
+        <Hero openCreateModal={openCreateModal} openJoinModal={openJoinModal} />
+        <FeatureGrid />
+        <RoomShowcase
+          openCreateModal={openCreateModal}
+          openJoinModal={openJoinModal}
+          isMobile={isMobile}
+        />
+        <HowItWorks isMobile={isMobile} />
+        <FaqSection isMobile={isMobile} />
+        <CtaBanner
+          openCreateModal={openCreateModal}
+          openJoinModal={openJoinModal}
+          isMobile={isMobile}
+        />
+      </main>
 
       {/* 7. Footer matching reference mockup with working links */}
       <Footer

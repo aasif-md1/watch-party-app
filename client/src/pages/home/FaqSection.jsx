@@ -1,70 +1,15 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
 
-export const FaqSection = ({ isHinglish, isMobile }) => {
+import { faqs } from "../../search";
+
+export const FaqSection = ({ isMobile }) => {
   // Single-accordion mode: only one question open at a time, first one open by default
   const [openIndex, setOpenIndex] = useState(0);
 
   const toggleItem = (idx) => {
     setOpenIndex(openIndex === idx ? -1 : idx);
   };
-
-  const faqs = [
-    {
-      num: "01",
-      q: isHinglish
-        ? "Kya WatchParty sach me bilkul free hai?"
-        : "Is WatchParty completely free to use?",
-      a: isHinglish
-        ? "Haan, 100% free hai! WatchParty me koi bhi subscription charges, hidden fees ya credit card ki zaroorat nahi hai. Aap unlimited watch party rooms bana kar doston ke sath movies aur YouTube videos enjoy kar sakte hain."
-        : "Yes, 100% free! WatchParty requires no subscriptions, credit cards, or trial periods. You can host unlimited watch parties and invite friends anytime."
-    },
-    {
-      num: "02",
-      q: isHinglish
-        ? "Kya koi software ya chrome extension download karni hogi?"
-        : "Do I or my friends need to install any extension?",
-      a: isHinglish
-        ? "Bilkul nahi! WatchParty seedha aapke browser (Chrome, Edge, Safari, Brave, Firefox) me chalta hai. Kisi ko bhi koi chrome extension ya software download karne ki bilkul zaroorat nahi hai. Bas ek invite link bhejo aur dost instant join karein."
-        : "No downloads or browser extensions required! WatchParty runs natively in Chrome, Edge, Safari, Brave, and Firefox. Simply share your room link and friends join in seconds."
-    },
-    {
-      num: "03",
-      q: isHinglish
-        ? "Real-time synchronized playback kaise kaam karta hai?"
-        : "How does synchronized playback work across devices?",
-      a: isHinglish
-        ? "Koi bhi play, pause ya seek kare toh baaki players ko update milta hai. Slow network par thoda delay ho sakta hai."
-        : "When anyone plays, pauses, or skips ahead, the other players follow. Timing can vary with your connection."
-    },
-    {
-      num: "04",
-      q: isHinglish
-        ? "Kaunse platforms aur video formats support hote hain?"
-        : "Which streaming platforms and formats can we watch?",
-      a: isHinglish
-        ? "YouTube link paste karo ya computer se tab share karo. Audio ke liye Share tab audio select karo. Kuch streaming services screen capture block karti hain."
-        : "Paste a YouTube link for synced playback, or share a browser tab from your computer. Enable Share tab audio for sound. Some streaming services block screen capture."
-    },
-    {
-      num: "05",
-      q: isHinglish
-        ? "Kya movie dekhte waqt voice call aur webcams on kar sakte hain?"
-        : "Can we voice call or turn on webcams while watching?",
-      a: isHinglish
-        ? "Ji haan! WatchParty me built-in ultra-low latency WebRTC voice calling aur live webcams support hain. Saath me live emoji chat se reactions bhej sakte hain bina Discord ya Zoom khole."
-        : "Yes! WatchParty features built-in low-latency WebRTC voice calling, live webcams, and instant emoji chat so you can talk, react, and see each other live without needing Discord or Zoom."
-    },
-    {
-      num: "06",
-      q: isHinglish
-        ? "Ek room me kitne log join ho sakte hain aur privacy kaisi hai?"
-        : "How many people can join and is the party private?",
-      a: isHinglish
-        ? "Room ki quality aapke network aur devices par depend karti hai. Jiske paas link ya ID hai woh sign in karke join kar sakta hai. Invite sirf doston ko bhejo."
-        : "There’s no fixed limit, but larger rooms need more bandwidth. Anyone with the link or ID can sign in and join, so share it only with people you trust."
-    }
-  ];
 
   return (
     <section
@@ -117,7 +62,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
             letterSpacing: "-0.02em"
           }}
         >
-          {isHinglish ? "Aksar Poochhe Jane Wale Sawaal" : "Frequently Asked Questions"}
+          Frequently Asked Questions
         </h2>
 
         {/* Subtitle */}
@@ -129,9 +74,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
             maxWidth: "640px"
           }}
         >
-          {isHinglish
-            ? "WatchParty ke real-time sync, video streaming aur doston ke sath movie nights se judi sabhi baatein."
-            : "Everything you need to know about synchronized playback, streaming movies, and inviting friends."}
+          How to start a room, invite friends and share video with sound.
         </p>
       </div>
 
@@ -213,7 +156,7 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
                       flexShrink: 0
                     }}
                   >
-                    {item.num}
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
 
                   {/* Question Text */}
@@ -252,18 +195,16 @@ export const FaqSection = ({ isHinglish, isMobile }) => {
               </button>
 
               {/* Answer Content */}
-              {isOpen && (
-                <div
-                  style={{
-                    padding: isMobile ? "0 16px 18px 16px" : "0 30px 24px 62px",
-                    color: "rgba(255, 255, 255, 0.76)",
-                    fontSize: isMobile ? "0.88rem" : "0.96rem",
-                    lineHeight: 1.68
-                  }}
-                >
-                  {item.a}
-                </div>
-              )}
+              <div hidden={!isOpen}
+                style={{
+                  padding: isMobile ? "0 16px 18px 16px" : "0 30px 24px 62px",
+                  color: "rgba(255, 255, 255, 0.76)",
+                  fontSize: isMobile ? "0.88rem" : "0.96rem",
+                  lineHeight: 1.68
+                }}
+              >
+                {item.a}
+              </div>
             </div>
           );
         })}

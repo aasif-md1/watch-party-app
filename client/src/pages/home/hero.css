@@ -172,3 +172,7 @@
   .hero-actions button { padding-inline: 10px; font-size: 14px; }
   .hero-notes { gap: 8px; font-size: 10px; }
 }
+
+.guide-links { display: flex; gap: 12px 28px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+.guide-links a { color: #ff7180; font-size: .94rem; font-weight: 600; }
+.guide-links a:hover { text-decoration: underline; }

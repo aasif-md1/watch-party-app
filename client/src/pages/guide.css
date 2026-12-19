@@ -1,0 +1,16 @@
+.watch-guide {
+  max-width: 796px;
+  margin: auto;
+  padding: 120px 24px 80px;
+  color: #bebec6;
+  line-height: 1.65;
+}
+.watch-guide h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.045em; margin: 24px 0; line-height: 1.08; color: white; }
+.watch-guide h2 { color: white; font-size: 1.22rem; font-weight: 650; margin-bottom: 5px; }
+.watch-guide ol { list-style: decimal-leading-zero; margin: 36px 0 24px; padding-left: 30px; }
+.watch-guide li { margin: 24px 0; padding-left: 12px; }
+.watch-guide li::marker { font-weight: 700; color: #ff4055; }
+.watch-guide section { margin: 30px 0; }
+.watch-guide a { color: #ff6677; font-weight: 600; }
+.watch-guide a:hover { text-decoration: underline; }
+.watch-guide .guide-start { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 9px; background: #dc001b; color: white; }

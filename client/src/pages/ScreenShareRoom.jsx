@@ -8,7 +8,6 @@ import VideoChat from "../components/VideoChat";
 import { BrandLogo } from "../components/BrandLogo";
 import { MessageSquare, Video, ScreenShare, Users, UserMinus, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Helmet } from "react-helmet-async";
 
 import { useScreenViewer } from "../hooks/useScreenViewer";
 import { useScreenPresenter } from "../hooks/useScreenPresenter";
@@ -289,15 +288,6 @@ const ScreenShareRoom = () => {
 
   return (
     <div className="screen-room-root">
-      <Helmet>
-        <title>Screen Share Room — WatchParty</title>
-        <meta
-          name="description"
-          content="Join the screen sharing room on WatchParty. Share your screen, video chat, and collaborate with friends in real-time."
-        />
-        <meta name="robots" content="noindex" />
-      </Helmet>
-
       {/* Top Bar */}
       <header className="screen-room-header">
         <div className="header-left">
