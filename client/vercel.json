@@ -7,6 +7,10 @@
   ],
   "headers": [
     {
+      "source": "/:file(sitemap|pages-sitemap).xml",
+      "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }]
+    },
+    {
       "source": "/:room(room|stream|screen)/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, nosnippet" }]
     }

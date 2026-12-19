@@ -2,12 +2,12 @@ export const origin = "https://watchparty.website";
 
 export const publicPages = {
   "/": {
-    title: "WatchParty – Watch YouTube Together & Share Your Screen",
-    description: "Start a free watch party with friends. Sync YouTube playback or share a browser tab with sound. Chat and video call in the same room, with no extension.",
+    title: "WatchParty – Free Online Watch Party with Friends",
+    description: "Watch YouTube together in sync or share your screen with sound. Create a free room, invite friends by link and chat or video call on your phone or laptop.",
   },
   "/youtube-watch-party": {
-    title: "How to Watch YouTube Together Online | WatchParty",
-    description: "Set up a YouTube watch party, invite friends by link and sync play, pause and seeking. Get help with joining late and videos that won't play.",
+    title: "YouTube Watch Party – Watch YouTube Together | WatchParty",
+    description: "Start a free YouTube watch party on mobile or desktop. Paste a video link, invite friends and sync play, pause and seeking in your browser. No extension needed.",
   },
   "/screen-share-with-audio": {
     title: "How to Share Your Screen With Sound | WatchParty",

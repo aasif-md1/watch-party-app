@@ -144,7 +144,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
               letterSpacing: "-0.02em"
             }}
           >
-            {isHinglish ? "Shuru Karein Seconds Mein" : "Get Started in Seconds"}
+            {isHinglish ? "Shuru Karein Seconds Mein" : "How to start a watch party"}
           </h2>
 
           <p
@@ -157,15 +157,15 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
             {mode === 0
               ? (isHinglish
                   ? "Bohot aasan hai. Bas 4 easy steps aur aap YouTube saath dekhne ke liye ready hain."
-                  : "It's simple. Just 4 easy steps and you're ready to stream together in sync.")
+                  : "Watch YouTube together on a phone or computer. Each friend plays the video on their own device.")
               : (isHinglish
                   ? "Screen Share party ke 4 aasan steps — movies direct doston ke sath dekhein."
-                  : "Screen share mode in 4 easy steps — stream movies live with friends.")}
+                  : "Share a browser tab from your computer. Friends can watch on a phone or laptop.")}
           </p>
         </div>
 
         {/* Right Header Area: Mode Toggle Pill + Mockup-Accurate Nav Arrows */}
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
           {/* Mode Selector */}
           <div
             style={{

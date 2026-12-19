@@ -41,7 +41,7 @@
   .watch-features h2 { font-size: 14px; }
   .watch-features p { font-size: 12px; }
 }
-.home-page > section:not(#home) {
+.home-page > main > section:not(#home) {
   padding-inline: var(--home-edge) !important;
   scroll-margin-top: var(--bar);
 }
@@ -62,7 +62,7 @@
   background:
     linear-gradient(0deg, #0a0b0e, transparent 18%),
     linear-gradient(90deg, #0a0b0e 5%, rgba(10,11,14,.95) 30%, transparent 62%),
-    url("/images/hero_perfect_canvas.jpg") right 36% / min(130vw, 2520px) auto no-repeat;
+    url("/images/hero_perfect_canvas.webp") right 36% / min(130vw, 2520px) auto no-repeat;
 }
 .hero-content {
   margin-left: var(--home-edge);
@@ -156,7 +156,7 @@
     margin-top: -2vw;
     width: 100%;
     aspect-ratio: 1.43;
-    background: url("/images/hero_perfect_canvas.jpg") 98% 46% / 210% auto no-repeat;
+    background: url("/images/hero_perfect_canvas.webp") 98% 46% / 210% auto no-repeat;
     mask-image: linear-gradient(transparent, black 23%, black 76%, transparent);
   }
   .hero-actions, .hero-notes { justify-content: center; }

@@ -49,9 +49,9 @@ export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
           )}
 
           {/* Tagline */}
-          <span style={{ fontSize: "0.85rem", color: "rgba(255, 255, 255, 0.55)" }}>
-            Watch YouTube Together, Anywhere.
-          </span>
+          <Link to="/youtube-watch-party" style={{ fontSize: "0.85rem", color: "rgba(255, 255, 255, 0.75)" }}>
+            Watch YouTube together
+          </Link>
         </div>
 
         {/* Right: Working Dedicated Page Links & Social Icons */}

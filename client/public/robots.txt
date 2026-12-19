@@ -12,4 +12,4 @@ Disallow: /screen/
 Disallow: /room?
 Disallow: /room$
 
-Sitemap: https://watchparty.website/sitemap.xml
+Sitemap: https://watchparty.website/pages-sitemap.xml

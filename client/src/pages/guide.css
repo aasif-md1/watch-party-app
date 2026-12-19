@@ -13,4 +13,6 @@
 .watch-guide section { margin: 30px 0; }
 .watch-guide a { color: #ff6677; font-weight: 600; }
 .watch-guide a:hover { text-decoration: underline; }
+.guide-actions { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-top: 24px; }
+.guide-actions svg { flex-shrink: 0; }
 .watch-guide .guide-start { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 9px; background: #dc001b; color: white; }

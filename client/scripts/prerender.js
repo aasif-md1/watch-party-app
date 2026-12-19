@@ -14,7 +14,7 @@ try {
   const { render } = await server.ssrLoadModule("/scripts/render.jsx");
   for (const path of [...Object.keys(publicPages), "/room"]) {
     const { head, body } = await render(path);
-    const preload = path === "/" ? '<link rel="preload" as="image" href="/images/hero_perfect_canvas.jpg" fetchpriority="high" />' : "";
+    const preload = path === "/" ? '<link rel="preload" as="image" href="/images/hero_perfect_canvas.webp" type="image/webp" fetchpriority="high" />' : "";
     const output = html.replace("<!--page-head-->", () => head + preload)
       .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
     if (path === "/room") {
@@ -30,12 +30,20 @@ try {
     await writeFile("dist" + (path === "/" ? "/index" : path) + ".html", output);
     console.log("Rendered", path);
   }
-  const urls = Object.keys(publicPages).map(path => "  <url><loc>" + origin + path + "</loc></url>");
-  await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join("\n")}
-</urlset>
-`);
+  // Keep the submitted URL stable and allow crawlers to fetch the page list directly.
+  const pageMap = "/pages-sitemap.xml";
+  const xml = (root, tag, paths) => [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+    ...paths.map(path => `  <${tag}><loc>${origin}${path}</loc></${tag}>`),
+    `</${root}>\n`,
+  ].join("\n");
+  const paths = Object.keys(publicPages);
+  if (!paths.includes("/") || paths.some(path => !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/.test(path) || /^\/(room|stream|screen)(\/|$)/.test(path))) {
+    throw new Error("Sitemap must contain the homepage and only public, clean paths");
+  }
+  await writeFile("dist" + pageMap, xml("urlset", "url", paths));
+  await writeFile("dist/sitemap.xml", xml("sitemapindex", "sitemap", [pageMap]));
 } finally {
   await server.close();
 }
