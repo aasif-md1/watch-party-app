@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
-import { useAuth } from "../hooks/useAuth";
 import VideoPlayer from "../components/VideoPlayer";
 import RoomInvite from "../components/RoomInvite";
 import RoomFullscreen from "../components/RoomFullscreen";
@@ -16,10 +15,8 @@ const StreamRoom = () => {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const socket = useSocket();
-  const { user } = useAuth();
+  const { user, username } = useOutletContext();
   const playerRef = useRef(null);
-
-  const username = localStorage.getItem("wp_username") || user?.displayName || "Watcher";
 
   // Dedicated unique participant ID per tab/session to avoid ghost counts and tab collision
   const [userId] = useState(() => {

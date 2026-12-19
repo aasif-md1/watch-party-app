@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { InviteActions } from "../components/RoomInvite";
 import { parseInvite } from "../roomInvite";
+import { enterRoomDisplay } from "../roomDisplay";
 import { nanoid } from "nanoid";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../hooks/useAuth";
@@ -376,7 +377,7 @@ const RoomSetup = () => {
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [roomMode, setRoomMode] = useState("youtube");
-  const [username, setUsername] = useState(() => localStorage.getItem("wp_username") || "");
+  const [username, setUsername] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [joinRoomId, setJoinRoomId] = useState(searchParams.get("id") || "");
   const [busy, setBusy] = useState(false);
@@ -443,8 +444,7 @@ const RoomSetup = () => {
 
   const executeCreateRoom = useCallback(async () => {
     const newId = nanoid();
-    const trimmedUsername = username.trim() || "Host";
-    localStorage.setItem("wp_username", trimmedUsername);
+    const trimmedUsername = username.trim();
 
     // Dedicated unique hostUserId tied to this created room
     const hostUserId = `host_${user?.uid ? user.uid.substring(0, 6) + '_' : ''}${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
@@ -460,6 +460,7 @@ const RoomSetup = () => {
       });
       if (!created) return setError("Could not create this room. Please try again.");
       sessionStorage.setItem(`wp_host_${newId}`, hostUserId);
+      sessionStorage.setItem(`wp_nickname_${user.uid}_${newId}`, trimmedUsername);
       setGeneratedRoomId(newId);
       setShowRoomCreated(true);
     } catch {
@@ -475,15 +476,16 @@ const RoomSetup = () => {
     try {
       const result = await socket.timeout(45000).emitWithAck("lookup_room", id);
       if (!result) return setError("Room not found. Check the ID or ask for a new invite.");
-      localStorage.setItem("wp_username", username.trim());
+      sessionStorage.setItem(`wp_nickname_${user.uid}_${id}`, username.trim());
       localStorage.setItem("wp_roomMode", result.roomType);
+      enterRoomDisplay();
       navigate(`/${result.roomType === "youtube" ? "stream" : "screen"}/${id}`);
     } catch {
       setError("Could not reach the room server. Please try again.");
     } finally {
       setBusy(false);
     }
-  }, [socket, joinRoomId, navigate, username]);
+  }, [socket, joinRoomId, navigate, username, user]);
 
   const handleCreate = () => {
     if (!validateCreateFields()) return;
@@ -508,9 +510,6 @@ const RoomSetup = () => {
   };
 
   const enterGeneratedRoom = () => {
-    const trimmedUsername = username.trim() || "Host";
-    localStorage.setItem("wp_username", trimmedUsername);
-
     const hostUserId =
       sessionStorage.getItem(`wp_host_${generatedRoomId}`) ||
       `host_${Date.now().toString(36)}`;
@@ -519,6 +518,7 @@ const RoomSetup = () => {
     sessionStorage.setItem("wp_userId", hostUserId);
     localStorage.removeItem(`wp_host_${generatedRoomId}`);
 
+    enterRoomDisplay();
     if (roomMode === "youtube") {
       sessionStorage.setItem(`wp_video_${generatedRoomId}`, videoUrl);
       localStorage.setItem("wp_roomMode", "youtube");
@@ -696,7 +696,11 @@ const RoomSetup = () => {
                     key={tab.key}
                     type="button"
                     disabled={busy}
-                    onClick={() => { setActiveTab(tab.key); setError(""); }}
+                    onClick={() => {
+                      if (tab.key !== activeTab) setUsername("");
+                      setActiveTab(tab.key);
+                      setError("");
+                    }}
                     style={{
                       flex: 1,
                       display: "flex",
@@ -785,6 +789,7 @@ const RoomSetup = () => {
                         placeholder="e.g. CinemaFan"
                         maxLength={25}
                         aria-label="Your nickname"
+                        autoComplete="off"
                         disabled={busy}
                         value={username}
                         onChange={(e) => { setUsername(e.target.value); setError(""); }}
@@ -1015,6 +1020,7 @@ const RoomSetup = () => {
                     type="button"
                     onClick={() => {
                       setShowRoomCreated(false);
+                      setUsername("");
                       setGeneratedRoomId("");
                     }}
                     style={{
@@ -1081,6 +1087,7 @@ const RoomSetup = () => {
                         placeholder="e.g. CinemaFan"
                         maxLength={25}
                         aria-label="Your nickname"
+                        autoComplete="off"
                         disabled={busy}
                         value={username}
                         onChange={(e) => { setUsername(e.target.value); setError(""); }}

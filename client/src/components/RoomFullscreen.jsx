@@ -1,23 +1,18 @@
 import { useState, useEffect } from "react";
 import { Maximize, Minimize } from "lucide-react";
+import { watchRoomDisplay } from "../roomDisplay";
 
 export default function RoomFullscreen() {
   const [active, setActive] = useState(false);
-  const [denied, setDenied] = useState(false);
-  useEffect(() => {
-    const change = () => setActive(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", change);
-    return () => document.removeEventListener("fullscreenchange", change);
-  }, []);
-  if (!document.fullscreenEnabled || denied) return null;
+  useEffect(() => watchRoomDisplay(setActive), []);
+  if (!document.fullscreenEnabled) return null;
 
-  const toggle = async event => {
-    const room = event.currentTarget.closest("header").parentElement;
+  const toggle = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await room.requestFullscreen();
+      else await document.documentElement.requestFullscreen();
     } catch {
-      setDenied(true);
+      setActive(Boolean(document.fullscreenElement));
     }
   };
   return (

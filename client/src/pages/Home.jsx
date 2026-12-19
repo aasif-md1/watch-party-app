@@ -15,7 +15,6 @@ import { InfoModal } from "./home/InfoModal";
 const Home = () => {
   const { user, loading: authLoading, signInWithGoogle, signOut, updateCustomName } = useAuth();
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
-  const [isHinglish, setIsHinglish] = useState(() => localStorage.getItem("wp_language") === "hinglish");
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [infoModalTab, setInfoModalTab] = useState("about");
 
@@ -64,11 +63,6 @@ const Home = () => {
       {/* 1. Header / Navbar matching reference mockup */}
       <Navbar
         user={user}
-        isHinglish={isHinglish}
-        onLanguageChange={() => {
-          localStorage.setItem("wp_language", isHinglish ? "en" : "hinglish");
-          setIsHinglish(!isHinglish);
-        }}
         authLoading={authLoading}
         signOut={signOut}
         signInWithGoogle={signInWithGoogle}
@@ -81,33 +75,26 @@ const Home = () => {
       <Hero
         openCreateModal={openCreateModal}
         openJoinModal={openJoinModal}
-        isHinglish={isHinglish}
         isMobile={isMobile}
       />
 
       {/* 3. Feature Grid (4 clean equal cards in 1 row) */}
-      <FeatureGrid isHinglish={isHinglish} isMobile={isMobile} />
+      <FeatureGrid isMobile={isMobile} />
 
       {/* 3.5 Cinematic Room Showcase (Inside The Theater - Live Leo Movie & Chat Preview) */}
       <RoomShowcase
         openCreateModal={openCreateModal}
         openJoinModal={openJoinModal}
-        isHinglish={isHinglish}
         isMobile={isMobile}
       />
 
       {/* 4. How It Works Section ("Get Started in Seconds" with 4 steps) */}
-      <HowItWorks
-        isHinglish={isHinglish}
-        setIsHinglish={setIsHinglish}
-        isMobile={isMobile}
-      />
+      <HowItWorks isMobile={isMobile} />
 
       {/* 5. Frequently Asked Questions (FAQ) Section */}
       <FaqSection
         openCreateModal={openCreateModal}
         openJoinModal={openJoinModal}
-        isHinglish={isHinglish}
         isMobile={isMobile}
       />
 
@@ -115,7 +102,6 @@ const Home = () => {
       <CtaBanner
         openCreateModal={openCreateModal}
         openJoinModal={openJoinModal}
-        isHinglish={isHinglish}
         isMobile={isMobile}
       />
 

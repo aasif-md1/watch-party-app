@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Languages, LogOut, User, Menu, X, Edit2, Check } from "lucide-react";
+import { LogOut, User, Menu, X, Edit2, Check } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { BrandLogo } from "../../components/BrandLogo";
 
 export const Navbar = ({
   user,
   authLoading,
-  isHinglish,
-  onLanguageChange,
   signOut,
   signInWithGoogle,
   updateCustomName,
@@ -164,7 +162,6 @@ export const Navbar = ({
 
     if (currentUser?.uid) {
       localStorage.setItem(`wp_custom_name_${currentUser.uid}`, trimmed);
-      localStorage.setItem("wp_username", trimmed);
       localStorage.setItem(`wp_name_configured_${currentUser.uid}`, "true");
     }
 
@@ -343,12 +340,6 @@ export const Navbar = ({
 
         {/* Right Area: Login Button or User Profile Avatar Pill */}
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          {onLanguageChange && !isMobile && (
-            <button className="language-button" onClick={onLanguageChange}
-              aria-label={isHinglish ? "Switch to English" : "Switch to Hinglish"}>
-              <Languages size={16} /> {isHinglish ? "EN" : "Hinglish"}
-            </button>
-          )}
           {/* Auth status: Avatar if logged in, else solid red "Login" button */}
           {authLoading && !currentUser ? <div aria-label="Checking sign-in" style={{ width: 40 }} /> : currentUser ? (
             <div style={{ position: "relative" }}>
@@ -580,10 +571,6 @@ export const Navbar = ({
               boxShadow: "0 12px 30px rgba(0,0,0,0.9)"
             }}
           >
-            {onLanguageChange && <button className="language-button" onClick={() => {
-              onLanguageChange();
-              setMobileMenuOpen(false);
-            }}><Languages size={16} /> {isHinglish ? "English" : "Hinglish"}</button>}
             {navLinks.map((link) => {
               const isActive = link.path
                 ? location.pathname === link.path
@@ -691,7 +678,7 @@ export const Navbar = ({
                 margin: "0 0 22px 0"
               }}
             >
-              Enter the name you want friends to see in watch rooms and live chat.
+              This name appears on your profile. You’ll choose a separate nickname for each room.
             </p>
 
             {/* Input Form */}

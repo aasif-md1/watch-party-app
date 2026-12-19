@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "../contact";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -58,7 +59,7 @@ export default function Contact() {
     const subject = `[WatchParty / ${formData.category}] ${formData.subject.trim()}`;
     const body = `${formData.message.trim()}\n\n${formData.name.trim()}\n${formData.email.trim()}`;
     setDraftReady(true);
-    window.location.href = `mailto:support@watchparty.app?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -270,7 +271,7 @@ export default function Contact() {
                   <Send size={16} />
                   <span>Open email draft</span>
                 </button>
-                {draftReady && <p role="status">Send the draft in your email app. If it didn’t open, copy your message and email support@watchparty.app.</p>}
+                {draftReady && <p role="status">Send the draft in your email app. If it didn’t open, copy your message and email {CONTACT_EMAIL}.</p>}
               </form>
           </div>
 
@@ -286,8 +287,8 @@ export default function Contact() {
                   <div style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.5)" }}>For inquiries and press</div>
                 </div>
               </div>
-              <a href="mailto:support@watchparty.app" style={{ color: "#FFFFFF", fontWeight: "600", textDecoration: "underline", fontSize: "0.95rem" }}>
-                support@watchparty.app
+              <a href={`mailto:${CONTACT_EMAIL}`} style={{ overflowWrap: "anywhere", color: "#FFFFFF", fontWeight: "600", textDecoration: "underline", fontSize: "0.95rem" }}>
+                {CONTACT_EMAIL}
               </a>
             </div>
 

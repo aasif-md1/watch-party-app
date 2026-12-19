@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
-import { useAuth } from "../hooks/useAuth";
 import RoomInvite from "../components/RoomInvite";
 import RoomFullscreen from "../components/RoomFullscreen";
 import ChatBox from "../components/ChatBox";
@@ -19,9 +18,7 @@ const ScreenShareRoom = () => {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const socket = useSocket();
-  const { user } = useAuth();
-
-  const username = localStorage.getItem("wp_username") || user?.displayName || "Watcher";
+  const { user, username } = useOutletContext();
 
   // Dedicated unique participant ID per tab/session to avoid ghost counts and tab collision
   const [userId] = useState(() => {

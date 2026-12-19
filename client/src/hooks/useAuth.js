@@ -47,7 +47,6 @@ export const useAuth = () => {
       const trimmed = name ? name.trim() : "";
       if (trimmed) {
         localStorage.setItem(`wp_custom_name_${fbUser.uid}`, trimmed);
-        localStorage.setItem("wp_username", trimmed);
         localStorage.setItem(`wp_name_configured_${fbUser.uid}`, "true");
         setCustomNameState(trimmed);
       } else {

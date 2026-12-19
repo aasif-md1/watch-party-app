@@ -1,10 +1,11 @@
+import { CONTACT_EMAIL } from "../../contact";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Shield, FileText, Mail, Info, Send } from "lucide-react";
 
 export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) => {
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [contactSent, setContactSent] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
   const [contactMessage, setContactMessage] = useState("");
   const [contactEmail, setContactEmail] = useState("");
 
@@ -12,7 +13,7 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
     if (initialTab) {
       setActiveTab(initialTab.toLowerCase());
     }
-    setContactSent(false);
+    setDraftReady(false);
   }, [initialTab, isOpen]);
 
   if (!isOpen) return null;
@@ -20,11 +21,9 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
   const handleContactSubmit = (e) => {
     e.preventDefault();
     if (!contactEmail.trim() || !contactMessage.trim()) return;
-    setContactSent(true);
-    setTimeout(() => {
-      setContactMessage("");
-      setContactEmail("");
-    }, 2000);
+    const body = `Reply to: ${contactEmail.trim()}\n\n${contactMessage.trim()}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=WatchParty%20support&body=${encodeURIComponent(body)}`;
+    setDraftReady(true);
   };
 
   const tabs = [
@@ -218,24 +217,10 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
                   Contact Us
                 </h3>
                 <p style={{ marginBottom: "18px", color: "rgba(255, 255, 255, 0.7)" }}>
-                  Have questions, feature suggestions, or feedback? Send us a quick note below or reach out directly at <strong style={{ color: "#E50914" }}>support@watchparty.website</strong>.
+                  Have questions, feature suggestions, or feedback? Send us a quick note below or reach out directly at <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#E50914", overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</a>.
                 </p>
 
-                {contactSent ? (
-                  <div
-                    style={{
-                      padding: "16px",
-                      borderRadius: "8px",
-                      background: "rgba(74, 222, 128, 0.15)",
-                      border: "1px solid rgba(74, 222, 128, 0.4)",
-                      color: "#4ADE80",
-                      textAlign: "center",
-                      fontWeight: "700"
-                    }}
-                  >
-                    ✓ Thank you! Your message has been received. We'll get back to you soon.
-                  </div>
-                ) : (
+                {draftReady && <p role="status">Send the draft in your email app. If it didn’t open, use the email address above.</p>}
                   <form onSubmit={handleContactSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <div>
                       <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "rgba(255, 255, 255, 0.6)", marginBottom: "4px" }}>
@@ -300,11 +285,10 @@ export const InfoModal = ({ isOpen, onClose, initialTab = "about", isMobile }) =
                         marginTop: "4px"
                       }}
                     >
-                      <span>Send Message</span>
+                      <span>Open email draft</span>
                       <Send size={14} />
                     </button>
                   </form>
-                )}
               </div>
             )}
           </div>

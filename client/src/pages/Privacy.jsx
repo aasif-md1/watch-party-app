@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "../contact";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -233,8 +234,8 @@ export default function Privacy() {
                 Exercise your deletion, export, or access rights anytime with our Data Protection Officer.
               </p>
               <a
-                href="mailto:privacy@watchparty.app"
-                style={{
+                href={`mailto:${CONTACT_EMAIL}`}
+                style={{ maxWidth: "100%", overflowWrap: "anywhere",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
@@ -244,7 +245,7 @@ export default function Privacy() {
                   textDecoration: "none"
                 }}
               >
-                <Mail size={13} /> privacy@watchparty.app
+                <Mail size={13} /> {CONTACT_EMAIL}
               </a>
             </div>
           </aside>
@@ -292,7 +293,7 @@ export default function Privacy() {
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "6px" }}>A. Authentication Profile (Google OAuth 2.0)</div>
                   <p style={{ margin: 0, fontSize: "0.92rem", color: "rgba(255, 255, 255, 0.7)" }}>
-                    When you sign in using Google Identity Services, our servers receive your public Google User ID (UID), primary email address, verified display name, and avatar image URI. We store this profile in authenticated sessions solely to verify host permissions and render participant identity badges in room sidebars. We do not request or access contacts, drive files, or account passwords.
+                    Google sign-in provides your account ID, email, display name, and profile image through Firebase Authentication. Your profile name appears in the navigation bar. Other participants see the nickname you choose for that room. We do not request or access contacts, drive files, or account passwords.
                   </p>
                 </div>
 
@@ -373,7 +374,7 @@ export default function Privacy() {
                 6. Local Storage & Cookie Inventory
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
-                WatchParty does not deploy third-party advertising cookies, behavioral fingerprinting scripts, or cross-site tracking beacons. We utilize browser <code>LocalStorage</code> strictly for essential functional preferences:
+                WatchParty does not deploy third-party advertising cookies, behavioral fingerprinting scripts, or cross-site tracking beacons. We use local and session storage for the following preferences.
               </p>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem", background: "#0E0E12", borderRadius: "8px", overflow: "hidden" }}>
@@ -387,13 +388,13 @@ export default function Privacy() {
                   <tbody>
                     <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                       <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_custom_name_[uid]</td>
-                      <td style={{ padding: "12px 16px" }}>Stores your preferred room display nickname</td>
+                      <td style={{ padding: "12px 16px" }}>Stores your preferred profile name</td>
                       <td style={{ padding: "12px 16px" }}>Persistent until cleared</td>
                     </tr>
                     <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_username</td>
-                      <td style={{ padding: "12px 16px" }}>Fallback display nickname for guest participants</td>
-                      <td style={{ padding: "12px 16px" }}>Persistent until cleared</td>
+                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_nickname_[uid]_[roomId]</td>
+                      <td style={{ padding: "12px 16px" }}>Keeps your chosen nickname when you refresh the same room</td>
+                      <td style={{ padding: "12px 16px" }}>Current tab session</td>
                     </tr>
                     <tr>
                       <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_roomMode</td>
@@ -429,7 +430,7 @@ export default function Privacy() {
                 Because our application operates with an ephemeral-first topology, the vast majority of session data ceases to exist milliseconds after a session concludes. For user profile metadata associated with Google Sign-In, records are maintained only for the lifetime of your active user account.
               </p>
               <p style={{ margin: 0 }}>
-                You may request complete account deletion and purge of any cached profile associations by emailing <strong>privacy@watchparty.app</strong> or submitting a request via our Contact Desk. Verification and deletion are executed within thirty (30) business days.
+                You may request complete account deletion and purge of any cached profile associations by emailing <strong style={{ overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</strong> or submitting a request via our Contact Desk. Verification and deletion are executed within thirty (30) business days.
               </p>
             </section>
 
@@ -493,8 +494,7 @@ export default function Privacy() {
               </p>
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "24px", display: "flex", flexDirection: "column", gap: "10px" }}>
                 <div><strong>Platform:</strong> WatchParty Social Video Synchronization Utility</div>
-                <div><strong>Privacy Desk:</strong> <a href="mailto:privacy@watchparty.app" style={{ color: "#FF1028" }}>privacy@watchparty.app</a></div>
-                <div><strong>General Support:</strong> <a href="mailto:support@watchparty.app" style={{ color: "#FF1028" }}>support@watchparty.app</a></div>
+                <div><strong>Privacy & support:</strong> <a href={`mailto:${CONTACT_EMAIL}`} style={{ overflowWrap: "anywhere", color: "#FF1028" }}>{CONTACT_EMAIL}</a></div>
                 <div><strong>Contact Portal:</strong> <Link to="/contact" style={{ color: "#FF1028", textDecoration: "underline" }}>Direct Support Ticket Desk</Link></div>
               </div>
             </section>

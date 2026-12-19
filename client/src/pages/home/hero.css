@@ -12,16 +12,6 @@
   .home-page *, .home-page *::before, .home-page *::after { transition: none !important; }
   .home-page button:hover { transform: none; }
 }
-.language-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #c7c7cc;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 8px 4px;
-}
-.language-button:hover { color: white; }
 .watch-features {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -43,7 +33,6 @@
 @media (max-width: 1050px) {
   .watch-features { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
   .watch-features > div + div { padding: 0; border: none; }
-  .home-page nav .language-button { font-size: 12px; }
   .home-page nav img[alt*="WatchParty"] { max-width: 145px; object-fit: contain; }
 }
 @media (max-width: 600px) {

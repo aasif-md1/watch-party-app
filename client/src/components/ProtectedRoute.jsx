@@ -48,11 +48,12 @@ const ProtectedRoute = () => {
     );
   }
 
-  if (!user) {
+  const username = user && sessionStorage.getItem(`wp_nickname_${user.uid}_${roomId}`);
+  if (!username) {
     return <Navigate to={roomId ? `/room?action=join&id=${encodeURIComponent(roomId)}` : "/"} replace />;
   }
 
-  return <Outlet />;
+  return <Outlet context={{ user, username }} />;
 };
 
 export default ProtectedRoute;

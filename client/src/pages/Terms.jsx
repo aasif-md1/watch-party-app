@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "../contact";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -237,8 +238,8 @@ export default function Terms() {
                 For statutory copyright notices, trademark requests, or law enforcement inquiries:
               </p>
               <a
-                href="mailto:legal@watchparty.app"
-                style={{
+                href={`mailto:${CONTACT_EMAIL}`}
+                style={{ maxWidth: "100%", overflowWrap: "anywhere",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
@@ -248,7 +249,7 @@ export default function Terms() {
                   textDecoration: "none"
                 }}
               >
-                <Mail size={13} /> legal@watchparty.app
+                <Mail size={13} /> {CONTACT_EMAIL}
               </a>
             </div>
           </aside>
@@ -533,7 +534,7 @@ export default function Terms() {
                 <div style={{ marginTop: "18px", padding: "14px", background: "rgba(255, 16, 40, 0.06)", border: "1px solid rgba(255, 16, 40, 0.2)", borderRadius: "8px" }}>
                   <div style={{ fontSize: "0.85rem", fontWeight: "700", color: "#FFFFFF", marginBottom: "4px" }}>Designated Copyright Agent Contact:</div>
                   <div style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)" }}>DMCA Compliance Desk, WatchParty Legal Department</div>
-                  <div style={{ fontSize: "0.85rem", color: "#FF1028", marginTop: "4px" }}>Email: <strong>dmca@watchparty.app</strong> / <strong>legal@watchparty.app</strong></div>
+                  <div style={{ fontSize: "0.85rem", color: "#FF1028", marginTop: "4px" }}>Email: <strong style={{ overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</strong></div>
                 </div>
               </div>
 
@@ -592,7 +593,7 @@ export default function Terms() {
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "16px" }}>
-                  <strong style={{ color: "#FFFFFF" }}>Mandatory Informal Resolution:</strong> Before initiating formal proceedings, you and WatchParty agree to attempt to resolve any dispute, claim, or controversy informally for thirty (30) days by contacting <strong>legal@watchparty.app</strong>.
+                  <strong style={{ color: "#FFFFFF" }}>Mandatory Informal Resolution:</strong> Before initiating formal proceedings, you and WatchParty agree to attempt to resolve any dispute, claim, or controversy informally for thirty (30) days by contacting <strong style={{ overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</strong>.
                 </div>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "16px" }}>
                   <strong style={{ color: "#FFFFFF" }}>Binding Arbitration:</strong> Any dispute unresolved through informal negotiation shall be settled by final and binding individual arbitration conducted under the rules of the American Arbitration Association (AAA) or equivalent recognized international tribunal.
@@ -617,8 +618,7 @@ export default function Terms() {
 
               <div style={{ background: "#0E0E12", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "24px", display: "flex", flexDirection: "column", gap: "10px" }}>
                 <div><strong>Platform:</strong> WatchParty Social Video Synchronization Utility</div>
-                <div><strong>Legal Counsel & Inquiries:</strong> <a href="mailto:legal@watchparty.app" style={{ color: "#FF1028" }}>legal@watchparty.app</a></div>
-                <div><strong>DMCA Takedown Agent:</strong> <a href="mailto:dmca@watchparty.app" style={{ color: "#FF1028" }}>dmca@watchparty.app</a></div>
+                <div><strong>Legal & DMCA inquiries:</strong> <a href={`mailto:${CONTACT_EMAIL}`} style={{ overflowWrap: "anywhere", color: "#FF1028" }}>{CONTACT_EMAIL}</a></div>
                 <div><strong>Direct Support Ticket Desk:</strong> <Link to="/contact" style={{ color: "#FF1028", textDecoration: "underline" }}>Contact Page Portal</Link></div>
               </div>
             </section>
