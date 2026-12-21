@@ -1,0 +1,38 @@
+.planner { max-width: 900px; }
+.planner h1 { margin-bottom: 14px; font-weight: 700; text-wrap: balance; }
+.planner .plan-card {
+  padding: clamp(16px, 3vw, 30px);
+  background: radial-gradient(ellipse at 100% 0, #46141f70, transparent 56%), #121216;
+  border: 1px solid #ffffff24;
+  border-radius: 20px;
+  color-scheme: dark;
+}
+.plan-fields, .plan-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plan-card label { display: block; color: #eeeef3; font-weight: 600; font-size: .93rem; min-width: 0; }
+.plan-fields { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); margin-bottom: 16px; }
+.plan-card input, .plan-card select {
+  display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 6px;
+  padding: 10px 12px; border: 1px solid #ffffff36; border-radius: 9px;
+  background: #0a0a0e; color: #fff; font-size: 1rem; font-weight: 400;
+}
+.plan-card :focus-visible { outline: 2px solid #ff8290; outline-offset: 3px; }
+.plan-times { margin: 24px 0; padding: 20px 0; border-block: 1px solid #ffffff20; }
+.plan-times span, .plan-buttons, .plan-buttons > * { display: flex; align-items: center; gap: 9px; }
+.plan-times span { color: #ff95a3; font-size: .85rem; }
+.plan-times strong { display: block; margin: 6px 0 2px; color: white; font-size: 1.05rem; font-weight: 600; }
+.plan-times small { display: block; font-variant-numeric: tabular-nums; }
+.plan-times p { grid-column: 1 / -1; }
+.plan-buttons { margin-top: 16px; flex-wrap: wrap; }
+.plan-buttons button, .plan-buttons a {
+  justify-content: center; min-height: 48px; border-radius: 10px; color: white;
+  padding: 11px 20px; background: #dc001b; cursor: pointer; font-weight: 600;
+}
+.plan-buttons a { background: #ffffff0a; border: 1px solid #ffffff30; }
+.plan-buttons button:hover { background: #f11632; }
+.plan-buttons button:disabled { opacity: .5; cursor: default; }
+.plan-card p[role=status]:not(:empty) { margin-top: 12px; font-size: .92rem; }
+@media (max-width: 640px) {
+  .planner { padding: 94px 16px 56px; }
+  .plan-times, .plan-fields { grid-template-columns: minmax(0, 1fr); }
+  .plan-buttons > * { width: 100%; }
+}

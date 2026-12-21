@@ -91,7 +91,10 @@ export default function Guide() {
       <ol>{guide.steps.map(([title, text]) =>
         <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
       {guide.help.map(([title, text]) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
-      <Link to={guide.related[0]}>{guide.related[1]} →</Link>
+      <div className="guide-actions">
+        <Link to={guide.related[0]}>{guide.related[1]} →</Link>
+        <Link to="/watch-party-planner">Plan a watch party across time zones →</Link>
+      </div>
     </main>
     <Footer />
   </>;

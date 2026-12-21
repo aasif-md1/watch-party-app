@@ -5,6 +5,11 @@ export const publicPages = {
     title: "WatchParty – Free Online Watch Party with Friends",
     description: "Watch YouTube together in sync or share your screen with sound. Create a free room, invite friends by link and chat or video call on your phone or laptop.",
   },
+  "/watch-party-planner": {
+    breadcrumb: "Watch party planner",
+    title: "Watch Party Planner – Movie Night Across Time Zones | WatchParty",
+    description: "Plan a movie night with friends in different time zones. Compare start times, share one link that shows each person’s local time and save a calendar event for free.",
+  },
   "/youtube-watch-party": {
     breadcrumb: "YouTube watch party",
     title: "Watch YouTube Together with Friends | WatchParty",

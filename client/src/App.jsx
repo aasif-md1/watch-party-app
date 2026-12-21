@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 const RoomSetup = lazy(() => import("./pages/RoomSetup"));
 const Guide = lazy(() => import("./pages/Guide"));
+const Planner = lazy(() => import("./pages/Planner"));
 const About = lazy(() => import("./pages/About"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -21,6 +22,7 @@ function App({ helmetContext }) {
       <Suspense fallback={<div role="status" style={{ display: "grid", placeItems: "center", minHeight: "100dvh" }}>Loading…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/watch-party-planner" element={<Planner />} />
           <Route path="/youtube-watch-party" element={<Guide />} />
           <Route path="/screen-share-with-audio" element={<Guide />} />
           <Route path="/about" element={<About />} />

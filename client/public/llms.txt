@@ -6,6 +6,7 @@ Hosts and guests sign in with Google and choose a room nickname. Friends join us
 
 ## Using WatchParty
 
+- [Watch party planner](https://watchparty.website/watch-party-planner): Compare movie night times across time zones and share a calendar plan without signing in. Start a separate room when ready to watch.
 - [WatchParty](https://watchparty.website/): Features, room setup and frequently asked questions.
 - [Watch YouTube together](https://watchparty.website/youtube-watch-party): Create a synchronized YouTube room, invite friends and troubleshoot playback.
 - [Share a screen with audio](https://watchparty.website/screen-share-with-audio): Share tab audio, watch on a phone and troubleshoot missing sound or a black screen.

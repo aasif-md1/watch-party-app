@@ -65,6 +65,7 @@ export const Footer = ({ onOpenInfoModal, isMobile: isMobileProp }) => {
           }}
         >
           {[
+            { id: "watch-party-planner", label: "Party planner" },
             { id: "about", label: "About" },
             { id: "privacy", label: "Privacy" },
             { id: "terms", label: "Terms" },

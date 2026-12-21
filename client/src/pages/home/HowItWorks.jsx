@@ -362,6 +362,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
       <div className="guide-links">
         <a href="/youtube-watch-party">YouTube watch party guide →</a>
         <a href="/screen-share-with-audio">Share a screen with sound →</a>
+        <a href="/watch-party-planner">Plan across time zones →</a>
       </div>
     </section>
   );
