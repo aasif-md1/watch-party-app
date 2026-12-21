@@ -2,7 +2,7 @@
 
 > WatchParty is a free browser app for watching YouTube together or sharing a browser tab with friends. It supports live chat, reactions and video calls.
 
-Hosts and guests sign in with Google and choose a room nickname. Friends join using an invite link or room ID. No browser extension is required. Playback timing depends on the connection. Start screen sharing from a computer. Tab audio depends on the browser and protected content may block capture.
+Anyone can create or join a room with a nickname using Continue as Guest. Google sign-in is optional. Friends join using an invite link or room ID. No browser extension is required. Playback timing depends on the connection. Start screen sharing from a computer. Tab audio depends on the browser and protected content may block capture.
 
 ## Using WatchParty
 

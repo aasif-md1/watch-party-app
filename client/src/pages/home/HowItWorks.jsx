@@ -32,7 +32,7 @@ export const HowItWorks = ({ isHinglish, setIsHinglish, isMobile }) => {
       title: isHinglish ? "Room Banao ya Join Karo" : "Create or Join a Room",
       desc: isHinglish
         ? "Unique Room ID ke saath room create karo aur doston ko direct link bhej kar invite karo."
-        : "Pick a nickname, sign in with Google and send your friends the invite link."
+        : "Pick a nickname, continue as a guest or with Google, then share the invite link."
     },
     {
       num: "03",

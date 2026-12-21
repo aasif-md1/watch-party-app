@@ -85,7 +85,7 @@ export const LoginModal = ({
                 textTransform: "uppercase"
               }}
             >
-              Sign In To Continue
+              Google sign-in
             </h3>
             <p
               style={{
@@ -95,7 +95,7 @@ export const LoginModal = ({
                 lineHeight: 1.5
               }}
             >
-              Authentication is required to create or join a room securely.
+              Google sign-in is optional. You can also continue as a guest from room setup.
             </p>
 
             {/* Google Button */}

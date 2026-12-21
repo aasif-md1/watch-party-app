@@ -12,6 +12,10 @@ export const useAuth = () => {
   const [customName, setCustomNameState] = useState("");
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
@@ -21,7 +25,7 @@ export const useAuth = () => {
         setCustomNameState("");
       }
       setLoading(false);
-    });
+    }, () => setLoading(false));
 
     const handleAuthUpdate = () => {
       const current = auth.currentUser;
@@ -42,7 +46,7 @@ export const useAuth = () => {
   }, []);
 
   const updateCustomName = (name) => {
-    const fbUser = firebaseUser || auth.currentUser;
+    const fbUser = firebaseUser || auth?.currentUser;
     if (fbUser) {
       const trimmed = name ? name.trim() : "";
       if (trimmed) {
@@ -97,5 +101,5 @@ export const useAuth = () => {
     }
   };
 
-  return { user, loading, signInWithGoogle, signOut, updateCustomName };
+  return { user, loading, signInWithGoogle: auth ? signInWithGoogle : null, signOut, updateCustomName };
 };

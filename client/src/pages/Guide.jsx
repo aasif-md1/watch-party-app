@@ -9,17 +9,17 @@ import { youtubeVideoId } from "../youtube";
 
 const youtube = {
   title: "Start a YouTube watch party",
-  summary: "Watch YouTube together with friends on a phone or computer. Paste a video link, choose a nickname and sign in with Google to create a free room. Friends join with one invite link. Play, pause and skipping sync across devices without screen sharing.",
+  summary: "Watch YouTube together with friends on a phone or computer. Paste a video link, choose a nickname and create a free room as a guest or with Google. Friends join with one invite link. Play, pause and skipping sync across devices without screen sharing.",
   path: "/room?action=create",
   steps: [
     ["Copy a YouTube link", "On your phone, tap Share under the video, then Copy link. On a computer, copy the video address. Choose a single video that allows embedded playback."],
-    ["Set up the room", <>Paste the link above or <Link to="/room?action=create">open room setup</Link> and paste it there. Enter a nickname and select Create Watch Room. Sign in with Google if prompted.</>],
-    ["Invite friends", "Copy the invite link, send it to friends and select Enter Room. Each friend opens the link, chooses a nickname and signs in. A room ID also works in Join a room."],
+    ["Set up the room", <>Paste the link above or <Link to="/room?action=create">open room setup</Link> and paste it there. Enter a nickname and select Continue as Guest or Continue with Google. If signed in, select Create Watch Room.</>],
+    ["Invite friends", "Copy the invite link, send it to friends and select Enter Room. Each friend opens the link, chooses a nickname and joins. A room ID also works in Join a room."],
     ["Start watching", "Press play when everyone is ready. Try pausing or skipping ahead to see the other players follow. Chat and video calls are available in the sidebar."],
   ],
   help: [
     ["Which YouTube links work?", "Use a video link from YouTube, including a youtu.be share link or a Short. For a playlist, open the individual video first. Only that video is added to the room."],
-    ["Can I join from my phone?", "Open the invite in your browser and sign in with Google. If your friend sent a room ID instead, choose Join a room and paste it there. You don’t need an extension or a second copy of the video link."],
+    ["Can I join from my phone?", "Open the invite in your browser and join as a guest or with Google. If your friend sent a room ID instead, choose Join a room and paste it there. You don’t need an extension or a second copy of the video link."],
     ["How do we hear the video and talk at the same time?", "Set the volume in each device’s YouTube player. Use the room’s call controls for your microphone and camera. Headphones help prevent the video from echoing back through the call."],
     ["Joining after playback starts?", "The player uses the room’s playback position when it loads. If your browser blocks autoplay, tap play. If someone is buffering, pause together and let the video load."],
     ["Video unavailable for one person?", "Ask them to open the link on YouTube. Age, location or account restrictions may apply. If the video works there but the owner disabled embedding, pick another video that allows it."],
@@ -34,7 +34,7 @@ const screen = {
   path: "/room?action=create&mode=screenshare",
   steps: [
     ["Open the video in its own tab", "Use content you have permission to share. Choose a single tab to keep your other windows and notifications private."],
-    ["Create a Screen Share room", "Choose Screen Share, enter your nickname and select Create Watch Room. Sign in with Google if prompted. Copy the invite link for friends, then enter the room."],
+    ["Create a Screen Share room", "Choose Screen Share, enter your nickname and select Continue as Guest or Continue with Google. If signed in, select Create Watch Room. Copy the invite link for friends, then enter the room."],
     ["Include tab audio", "Click Share Screen. In the browser picker, select the tab playing your video, enable Share tab audio and confirm. The microphone setting controls your voice separately."],
     ["Check playback together", "Ask a friend to tap the video, unmute it and check their volume. Use Stop Sharing in the room or browser when you finish."],
   ],

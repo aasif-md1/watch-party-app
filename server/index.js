@@ -1,3 +1,11 @@
+const { randomBytes } = require("node:crypto");
+const { memberId, validRoomId, nickname, clientAddress, limiter } = require("./roomAccess");
+const allowCreate = limiter(12, 60000);
+const allowLookup = limiter(90, 60000);
+const allowJoin = limiter(90, 60000);
+const allowRelay = limiter(40, 60000);
+const allowGuestGrant = limiter(30, 10 * 60000);
+const allowGlobalGrant = limiter(100, 60000);
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -22,12 +30,21 @@ app.get("/", (req, res) => {
 });
 
 const server = http.createServer(app);
+const production = process.env.RENDER === "true" || process.env.NODE_ENV === "production";
+const allowedOrigins = [
+  "https://watchparty.website",
+  "https://www.watchparty.website",
+  ...(process.env.CLIENT_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean),
+];
 
 const io = new Server(server, {
+  // Socket.IO's CORS option covers polling. Check WebSocket handshakes too.
+  allowRequest: (request, done) => done(null, !production || allowedOrigins.includes(request.headers.origin)),
   cors: {
-    origin: "*",
+    origin: production ? allowedOrigins : "*",
     methods: ["GET", "POST"],
   },
+  maxHttpBufferSize: 65536,
   pingTimeout: 60000,
   pingInterval: 25000,
   transports: ["websocket", "polling"],
@@ -37,7 +54,8 @@ const io = new Server(server, {
 // Map<roomId, {
 //   roomType: 'youtube' | 'screenshare',
 //   hostId: string,
-//   users: Map<userId, { userId, username, socketId, isHost, joinedAt }>,
+//   users: Map<userId, { userId, username, socketId, joinedAt }>,
+//   removed: Set<userId>,
 //   videoUrl: string,
 //   playing: boolean,
 //   seekTime: number,
@@ -79,50 +97,98 @@ const broadcastRoomUsers = (roomId) => {
   io.to(roomId).emit("member_count_update", userList.length);
 };
 
+function scheduleCleanup(roomId) {
+  clearTimeout(roomCleanupTimers.get(roomId));
+  const timer = setTimeout(() => {
+    if (!rooms.get(roomId)?.users.size) rooms.delete(roomId);
+    roomCleanupTimers.delete(roomId);
+  }, 10 * 60 * 1000);
+  timer.unref();
+  roomCleanupTimers.set(roomId, timer);
+}
+
+function activeMember(socketId, roomId) {
+  const mapping = socketUserMap.get(socketId);
+  if (!mapping || mapping.roomId !== roomId) return null;
+  const member = rooms.get(roomId)?.users.get(mapping.userId);
+  return member?.socketId === socketId ? member : null;
+}
+
 io.on("connection", (socket) => {
-  console.log(`User Connected: ${socket.id}`);
+  const address = clientAddress(socket);
+  const allowChat = limiter(20, 10000);
+  const allowEvents = limiter(300, 10000);
+  const allowSignal = limiter(600, 10000);
+
+  // All room actions must come from the current socket for a joined member.
+  // Peer signaling additionally requires a live target in the same room.
+  function authorize(event, data) {
+    const roomId = event === "kick_user" ? data?.roomId : data?.room;
+    const member = activeMember(socket.id, roomId);
+    if (!member) return;
+    const room = rooms.get(roomId);
+    const signal = ["screen_share_offer", "screen_share_answer", "screen_ice_candidate",
+      "video_chat_offer", "video_chat_answer", "video_chat_ice"].includes(event);
+    if (signal) {
+      if (!allowSignal(socket.id) || data.to === socket.id || !activeMember(data.to, roomId)) return;
+      if (event === "screen_share_offer" && room.presenterId !== socket.id) return;
+      if (event === "screen_share_answer" && room.presenterId !== data.to) return;
+      if (event === "screen_ice_candidate" && ![socket.id, data.to].includes(room.presenterId)) return;
+    } else if (!allowEvents(socket.id)) return;
+    if (["send_message", "message_reaction", "video_live_reaction"].includes(event) && !allowChat(socket.id)) return;
+    if (event === "stop_screen_share" && room.presenterId !== socket.id) return;
+    if (event === "start_screen_share" && (room.roomType !== "screenshare" ||
+        (room.presenterUserId && room.presenterUserId !== member.userId))) {
+      socket.emit("share_busy", { presenterId: room.presenterId });
+      return;
+    }
+    if (event === "video_chat_effect" && (typeof data.filter !== "string" ||
+        !/^[a-z0-9.()% -]{1,128}$/.test(data.filter))) return;
+    if (event === "video_live_reaction" && (typeof data.reaction !== "string" || data.reaction.length > 16)) return;
+    data.username = member.username;
+    data.userId = member.userId;
+    return true;
+  }
+
+  function onRoomEvent(event, handler) {
+    socket.on(event, data => {
+      if (authorize(event, data)) handler(data);
+    });
+  }
 
   socket.on("get_turn_servers", async (data, reply) => {
     if (typeof reply !== "function") return;
     const { room, token } = data || {};
-    const member = socketUserMap.get(socket.id);
-    if (!member || member.roomId !== room ||
-        rooms.get(room)?.users.get(member.userId)?.socketId !== socket.id) return reply([]);
-    reply(await getTurnServers(token));
+    const member = activeMember(socket.id, room);
+    if (!member || rooms.get(room).users.size < 2 || !allowRelay(address)) return reply([]);
+    const servers = token === undefined
+      ? await getTurnServers.forGuest(member.userId, () => allowGuestGrant(address) && allowGlobalGrant("all"))
+      : await getTurnServers(token);
+    reply(activeMember(socket.id, room) === member && rooms.get(room).users.size >= 2 ? servers : []);
   });
-
-  // ========================
-  // ROOM CREATION
-  // ========================
 
   socket.on("lookup_room", (id, reply) => {
     if (typeof reply !== "function") return;
-    const room = typeof id === "string" && rooms.get(id);
+    if (!allowLookup(address)) return reply({ error: "rate" });
+    const room = validRoomId(id) && rooms.get(id);
     reply(room ? { roomType: room.roomType } : null);
   });
 
   socket.on("create_room", (data, reply) => {
+    if (typeof reply !== "function") return;
+    if (!allowCreate(address) || rooms.size >= 5000) return reply({ error: "rate" });
     try {
-      if (!data || !data.roomId || !data.hostUserId) return;
-      const { roomId, hostUserId, hostUsername, roomType, videoUrl } = data;
-      if (rooms.has(roomId)) {
-        if (typeof reply === "function") reply(false);
-        return;
-      }
-      console.log(`[CREATE_ROOM] Room ${roomId} created by host ${hostUsername} (${hostUserId})`);
-
-      // Cancel any pending cleanup timer for this room
-      if (roomCleanupTimers.has(roomId)) {
-        clearTimeout(roomCleanupTimers.get(roomId));
-        roomCleanupTimers.delete(roomId);
-      }
-
+      const roomId = randomBytes(16).toString("base64url");
+      const hostId = memberId(roomId, data?.sessionToken);
+      const roomType = data?.roomType;
+      if (!hostId || !["youtube", "screenshare"].includes(roomType)) return reply(null);
+      if (roomType === "youtube" && (typeof data.videoId !== "string" || !/^[\w-]{11}$/.test(data.videoId))) return reply(null);
       rooms.set(roomId, {
-        roomType: roomType || "youtube",
-        hostId: hostUserId,
-        hostUsername: hostUsername || "Host",
+        roomType,
+        hostId,
+        removed: new Set(),
         users: new Map(),
-        videoUrl: videoUrl || "",
+        videoUrl: roomType === "youtube" ? "https://www.youtube.com/watch?v=" + data.videoId : "",
         playing: false,
         seekTime: 0,
         lastUpdated: Date.now(),
@@ -131,7 +197,8 @@ io.on("connection", (socket) => {
         isScreenSharing: false,
         messages: [],
       });
-      if (typeof reply === "function") reply(true);
+      scheduleCleanup(roomId); // Also expire rooms whose creator never enters.
+      reply({ roomId });
     } catch (err) {
       console.error("create_room error:", err);
     }
@@ -143,72 +210,34 @@ io.on("connection", (socket) => {
 
   socket.on("join_room", (roomData) => {
     try {
-      if (!roomData) return;
-      const roomId = typeof roomData === "object" ? roomData.roomId : roomData;
-      if (!roomId) return;
-
-      const incomingUrl = typeof roomData === "object" ? roomData.videoUrl : null;
-      const roomType = typeof roomData === "object" ? (roomData.roomType || "youtube") : "youtube";
-      const username = typeof roomData === "object" ? (roomData.username || "Watcher") : "Watcher";
-      const userId = typeof roomData === "object" ? (roomData.userId || socket.id) : socket.id;
-      const isHost = typeof roomData === "object" ? !!roomData.isHost : false;
-
+      const roomId = roomData?.roomId;
+      if (!validRoomId(roomId)) return;
+      const unavailable = reason => socket.emit("room_unavailable", { roomId, reason });
+      if (!allowJoin(address)) return unavailable("rate");
+      const currentRoom = rooms.get(roomId);
+      const username = nickname(roomData.username);
+      const userId = memberId(roomId, roomData.sessionToken);
+      if (!currentRoom || currentRoom.roomType !== roomData.roomType || !userId) return unavailable("expired");
+      if (!username) return unavailable("nickname");
+      if (currentRoom.removed.has(userId)) return unavailable("removed");
       const previous = socketUserMap.get(socket.id);
-      if (previous && (previous.roomId !== roomId || previous.userId !== userId)) {
-        leaveRoom("switched rooms");
-      }
-      if (!rooms.has(roomId) && !isHost) {
-        socket.emit("room_unavailable", { roomId });
-        return;
+      if (previous && (previous.roomId !== roomId || previous.userId !== userId)) leaveRoom();
+      const existing = currentRoom.users.get(userId);
+      if (existing && existing.socketId !== socket.id) {
+        // A reconnect can arrive before the old socket times out.
+        const old = io.sockets.sockets.get(existing.socketId);
+        old?.leave(roomId);
+        socketUserMap.delete(existing.socketId);
+        old?.emit("room_unavailable", { roomId, reason: "replaced" });
       }
       socket.join(roomId);
-
-      // Cancel any pending 10-minute cleanup timer for this room
-      if (roomCleanupTimers.has(roomId)) {
-        clearTimeout(roomCleanupTimers.get(roomId));
-        roomCleanupTimers.delete(roomId);
-        console.log(`Cleanup timer cancelled for room ${roomId} (user joined)`);
-      }
-
-      if (!rooms.has(roomId)) {
-        rooms.set(roomId, {
-          roomType,
-          hostId: isHost ? userId : null,
-          users: new Map(),
-          videoUrl: incomingUrl || "",
-          playing: false,
-          seekTime: 0,
-          lastUpdated: Date.now(),
-          presenterId: null,
-          presenterUserId: null,
-          isScreenSharing: false,
-          messages: [],
-        });
-      } else {
-        const currentRoom = rooms.get(roomId);
-        // If room has no host yet (e.g. friend joined first) and now the creator joins with isHost: true
-        if (!currentRoom.hostId && isHost) {
-          currentRoom.hostId = userId;
-          console.log(`Assigned hostId ${userId} to room ${roomId}`);
-        } else if (isHost && currentRoom.hostId === userId) {
-          console.log(`Creator ${userId} rejoined their room ${roomId}`);
-        }
-        if (isHost && currentRoom.hostId === userId && incomingUrl && !currentRoom.videoUrl) {
-          currentRoom.videoUrl = incomingUrl;
-          currentRoom.seekTime = 0;
-        }
-      }
-
-      const currentRoom = rooms.get(roomId);
-      // Strictly enforce: user is ONLY host if their userId matches currentRoom.hostId!
-      const isUserHost = Boolean(currentRoom.hostId && currentRoom.hostId === userId);
-
+      clearTimeout(roomCleanupTimers.get(roomId));
+      roomCleanupTimers.delete(roomId);
       // Add or update user in room
       currentRoom.users.set(userId, {
         userId,
         username,
         socketId: socket.id,
-        isHost: isUserHost,
         joinedAt: Date.now(),
       });
       socketUserMap.set(socket.id, { roomId, userId });
@@ -219,14 +248,12 @@ io.on("connection", (socket) => {
         if (presenterGraceTimers.has(roomId)) {
           clearTimeout(presenterGraceTimers.get(roomId));
           presenterGraceTimers.delete(roomId);
-          console.log(`Presenter ${userId} reconnected to room ${roomId}. Screen share preserved.`);
         }
       }
 
-      if (!currentRoom.messages) currentRoom.messages = [];
-
       // Send initial room state
       const publicState = {
+        userId,
         roomType: currentRoom.roomType,
         videoUrl: currentRoom.videoUrl,
         playing: currentRoom.playing,
@@ -243,7 +270,6 @@ io.on("connection", (socket) => {
       // Broadcast updated member count and user list to everyone
       broadcastRoomUsers(roomId);
 
-      console.log(`User ${username} (${userId}) joined room: ${roomId}. Total unique users: ${currentRoom.users.size}`);
     } catch (err) {
       console.error("join_room error:", err);
     }
@@ -253,43 +279,35 @@ io.on("connection", (socket) => {
   // CHAT MESSAGES
   // ========================
 
-  socket.on("send_message", (data) => {
+  onRoomEvent("send_message", (data) => {
     try {
       if (!data || !data.room) return;
       const room = rooms.get(data.room);
 
+      if (typeof data.message !== "string" || !data.message.trim()) return;
+      const original = data.replyTo && room.messages.find(m => m.id === data.replyTo.id);
       const messageData = {
-        id: data.id || `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        id: randomBytes(12).toString("hex"),
         room: data.room,
-        author: data.author || "Watcher",
-        message: String(data.message || "").slice(0, 500),
-        time: data.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        isSystem: !!data.isSystem,
-        replyTo: data.replyTo
-          ? {
-              id: data.replyTo.id,
-              author: data.replyTo.author,
-              message: String(data.replyTo.message || "").slice(0, 100),
-            }
-          : null,
-        reactions: data.reactions || {},
+        userId: data.userId,
+        author: data.username,
+        message: data.message.trim().slice(0, 500),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        isSystem: false,
+        replyTo: original ? { id: original.id, author: original.author, message: original.message.slice(0, 100) } : null,
+        reactions: {},
       };
 
-      if (room) {
-        if (!room.messages) room.messages = [];
-        room.messages.push(messageData);
-        // Keep up to 1000 messages in chat history
-        if (room.messages.length > 1000) room.messages.shift();
-      }
+      room.messages.push(messageData);
+      if (room.messages.length > 1000) room.messages.shift();
 
-      // Relay to other users in room
-      socket.to(data.room).emit("receive_message", messageData);
+      io.to(data.room).emit("receive_message", messageData);
     } catch (err) {
       console.error("send_message error:", err);
     }
   });
 
-  socket.on("message_reaction", (data) => {
+  onRoomEvent("message_reaction", (data) => {
     try {
       if (!data || !data.room || !data.messageId || !data.reaction) return;
       const room = rooms.get(data.room);
@@ -297,8 +315,9 @@ io.on("connection", (socket) => {
         const msg = room.messages.find((m) => m.id === data.messageId);
         if (msg) {
           if (!msg.reactions) msg.reactions = {};
-          const userKey = String(data.userId || data.author || socket.id);
+          const userKey = data.userId;
           const targetReaction = data.reaction;
+          if (typeof targetReaction !== "string" || !/^[\p{Extended_Pictographic}\uFE0F]{1,3}$/u.test(targetReaction)) return;
 
           // WhatsApp rule: A user can only have ONE reaction per message
           let previousReaction = null;
@@ -353,19 +372,12 @@ io.on("connection", (socket) => {
   // HOST KICK USER
   // ========================
 
-  socket.on("kick_user", (data) => {
+  onRoomEvent("kick_user", (data) => {
     try {
       if (!data || !data.roomId || !data.targetUserId) return;
-      const { roomId, targetUserId, requesterUserId } = data;
+      const { roomId, targetUserId } = data;
       const room = rooms.get(roomId);
-      if (!room) return;
-
-      // Security check: Only the host can kick users
-      const isRequesterHost = room.hostId === requesterUserId;
-      if (!isRequesterHost) {
-        console.warn(`Unauthorized kick attempt by ${requesterUserId} in room ${roomId}`);
-        return;
-      }
+      if (!room || room.hostId !== activeMember(socket.id, roomId)?.userId) return;
 
       // Host cannot kick themselves
       if (targetUserId === room.hostId) return;
@@ -373,7 +385,7 @@ io.on("connection", (socket) => {
       const targetUser = room.users.get(targetUserId);
       if (!targetUser) return;
 
-      console.log(`Host ${requesterUserId} kicked user ${targetUser.username} (${targetUserId}) from room ${roomId}`);
+      room.removed.add(targetUserId);
 
       // If target user was screen sharing, stop it
       if (room.presenterId === targetUser.socketId || room.presenterUserId === targetUserId) {
@@ -407,8 +419,8 @@ io.on("connection", (socket) => {
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         isSystem: true,
       };
-      if (!room.messages) room.messages = [];
       room.messages.push(sysMsg);
+      if (room.messages.length > 1000) room.messages.shift();
       io.to(roomId).emit("receive_message", sysMsg);
 
       // Broadcast updated user list and member count
@@ -422,55 +434,27 @@ io.on("connection", (socket) => {
   // YOUTUBE VIDEO STATE SYNC
   // ========================
 
-  socket.on("video_state_change", (data) => {
-    try {
-      if (!data || !data.room) return;
-      if (rooms.has(data.room)) {
-        const roomState = rooms.get(data.room);
-        roomState.playing = data.playing;
-        roomState.seekTime = data.seekTime;
-        roomState.lastUpdated = Date.now();
+  for (const event of ["video_state_change", "sync_time", "video_seek"]) {
+    onRoomEvent(event, data => {
+      const room = rooms.get(data.room);
+      const seekTime = event === "sync_time" ? data.time : data.seekTime;
+      if (room?.roomType !== "youtube" || typeof data.playing !== "boolean" ||
+          !Number.isFinite(seekTime) || seekTime < 0) return;
+      room.playing = data.playing;
+      room.seekTime = seekTime;
+      room.lastUpdated = Date.now();
+      if (event !== "sync_time") {
+        socket.to(data.room).emit(event === "video_seek" ? event : "video_state_update",
+          { room: data.room, seekTime, playing: data.playing });
       }
-      socket.to(data.room).emit("video_state_update", data);
-    } catch (err) {
-      console.error("video_state_change error:", err);
-    }
-  });
-
-  socket.on("sync_time", (data) => {
-    try {
-      if (!data || !data.room) return;
-      if (rooms.has(data.room)) {
-        const roomState = rooms.get(data.room);
-        roomState.seekTime = data.time;
-        roomState.playing = data.playing;
-        roomState.lastUpdated = Date.now();
-      }
-    } catch (err) {
-      console.error("sync_time error:", err);
-    }
-  });
-
-  socket.on("video_seek", (data) => {
-    try {
-      if (!data || !data.room) return;
-      if (rooms.has(data.room)) {
-        const roomState = rooms.get(data.room);
-        roomState.seekTime = data.seekTime;
-        roomState.playing = data.playing;
-        roomState.lastUpdated = Date.now();
-      }
-      socket.to(data.room).emit("video_seek", data);
-    } catch (err) {
-      console.error("video_seek error:", err);
-    }
-  });
+    });
+  }
 
   // ========================
   // SCREEN SHARE SIGNALING
   // ========================
 
-  socket.on("start_screen_share", (data) => {
+  onRoomEvent("start_screen_share", (data) => {
     try {
       if (!data || !data.room) return;
       const { room, userId } = data;
@@ -485,13 +469,12 @@ io.on("connection", (socket) => {
         }
       }
       socket.to(room).emit("screen_share_started", { presenterId: socket.id });
-      console.log(`Screen share started by socket ${socket.id} (user ${userId}) in room ${room}`);
     } catch (err) {
       console.error("start_screen_share error:", err);
     }
   });
 
-  socket.on("stop_screen_share", (data) => {
+  onRoomEvent("stop_screen_share", (data) => {
     try {
       if (!data || !data.room) return;
       const { room } = data;
@@ -506,13 +489,12 @@ io.on("connection", (socket) => {
         }
       }
       socket.to(room).emit("screen_share_stopped", { presenterId: socket.id });
-      console.log(`Screen share stopped by ${socket.id} in room ${room}`);
     } catch (err) {
       console.error("stop_screen_share error:", err);
     }
   });
 
-  socket.on("screen_share_offer", (data) => {
+  onRoomEvent("screen_share_offer", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, offer, room } = data;
@@ -522,7 +504,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("screen_share_answer", (data) => {
+  onRoomEvent("screen_share_answer", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, answer, room } = data;
@@ -532,7 +514,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("screen_ice_candidate", (data) => {
+  onRoomEvent("screen_ice_candidate", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, candidate, room } = data;
@@ -542,7 +524,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("request_screen_share", (data) => {
+  onRoomEvent("request_screen_share", (data) => {
     try {
       if (!data || !data.room) return;
       const { room } = data;
@@ -561,7 +543,7 @@ io.on("connection", (socket) => {
   // VIDEO CHAT SIGNALING
   // ========================
 
-  socket.on("video_chat_offer", (data) => {
+  onRoomEvent("video_chat_offer", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, offer, room, username } = data;
@@ -571,7 +553,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_chat_answer", (data) => {
+  onRoomEvent("video_chat_answer", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, answer, room, username } = data;
@@ -581,7 +563,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_chat_ice", (data) => {
+  onRoomEvent("video_chat_ice", (data) => {
     try {
       if (!data || !data.to) return;
       const { to, candidate, room } = data;
@@ -591,7 +573,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_chat_enabled", (data) => {
+  onRoomEvent("video_chat_enabled", (data) => {
     try {
       if (!data || !data.room) return;
       socket.to(data.room).emit("peer_video_chat_enabled", {
@@ -603,7 +585,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_chat_disabled", (data) => {
+  onRoomEvent("video_chat_disabled", (data) => {
     try {
       if (!data || !data.room) return;
       socket.to(data.room).emit("peer_video_chat_disabled", {
@@ -614,7 +596,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_chat_effect", (data) => {
+  onRoomEvent("video_chat_effect", (data) => {
     try {
       if (!data || !data.room) return;
       socket.to(data.room).emit("video_chat_effect", {
@@ -626,7 +608,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("video_live_reaction", (data) => {
+  onRoomEvent("video_live_reaction", (data) => {
     try {
       if (!data || !data.room || !data.reaction) return;
       socket.to(data.room).emit("video_live_reaction", {
@@ -642,10 +624,8 @@ io.on("connection", (socket) => {
   // DISCONNECT & CLEANUP
   // ========================
 
-  function leaveRoom(reason) {
+  function leaveRoom() {
     try {
-      console.log(`User Disconnected: ${socket.id}, reason: ${reason}`);
-
       const mapping = socketUserMap.get(socket.id);
       if (mapping) {
         const { roomId, userId } = mapping;
@@ -662,7 +642,6 @@ io.on("connection", (socket) => {
 
           // If presenter disconnected, start 7-second grace timer
           if (room.presenterId === socket.id) {
-            console.log(`Presenter socket ${socket.id} disconnected. Setting 7s grace period before stopping screen share.`);
             if (presenterGraceTimers.has(roomId)) {
               clearTimeout(presenterGraceTimers.get(roomId));
             }
@@ -673,36 +652,17 @@ io.on("connection", (socket) => {
                 currentRoom.presenterUserId = null;
                 currentRoom.isScreenSharing = false;
                 io.to(roomId).emit("screen_share_stopped", { presenterId: socket.id });
-                console.log(`Screen share auto-stopped in room ${roomId} (presenter did not reconnect).`);
               }
               presenterGraceTimers.delete(roomId);
             }, 7000);
+            pTimer.unref();
             presenterGraceTimers.set(roomId, pTimer);
           }
 
           // Broadcast updated user list and accurate member count
           broadcastRoomUsers(roomId);
 
-          // If room is now empty (0 unique users), schedule 10-minute cleanup timer
-          if (room.users.size === 0) {
-            const CLEANUP_DELAY = 10 * 60 * 1000; // 10 minutes
-            console.log(`Room ${roomId} has 0 users. Scheduling deletion in 10 minutes.`);
-            if (roomCleanupTimers.has(roomId)) {
-              clearTimeout(roomCleanupTimers.get(roomId));
-            }
-            const timer = setTimeout(() => {
-              const checkRoom = rooms.get(roomId);
-              if (checkRoom && checkRoom.users.size === 0) {
-                rooms.delete(roomId);
-                roomCleanupTimers.delete(roomId);
-                console.log(`Room ${roomId} and its messages cleaned up after 10-minute timeout.`);
-              } else {
-                roomCleanupTimers.delete(roomId);
-                console.log(`Room ${roomId} cleanup cancelled — users rejoined.`);
-              }
-            }, CLEANUP_DELAY);
-            roomCleanupTimers.set(roomId, timer);
-          }
+          if (!room.users.size) scheduleCleanup(roomId);
         }
       }
     } catch (err) {
@@ -710,12 +670,15 @@ io.on("connection", (socket) => {
     }
   }
   socket.on("leave_room", roomId => {
-    if (socketUserMap.get(socket.id)?.roomId === roomId) leaveRoom("left room");
+    if (socketUserMap.get(socket.id)?.roomId === roomId) leaveRoom();
   });
   socket.on("disconnect", leaveRoom);
 });
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`SERVER RUNNING ON PORT ${PORT}`);
-});
+if (require.main === module) {
+  server.listen(process.env.PORT || 5000, () => {
+    console.log("SERVER RUNNING ON PORT", server.address().port);
+  });
+}
+
+module.exports = { server, io };

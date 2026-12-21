@@ -340,7 +340,7 @@ export const Navbar = ({
         {/* Right Area: Login Button or User Profile Avatar Pill */}
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
           {/* Auth status: Avatar if logged in, else solid red "Login" button */}
-          {authLoading && !currentUser ? <div aria-label="Checking sign-in" style={{ width: 40 }} /> : currentUser ? (
+          {(authLoading ?? auth.loading) && !currentUser ? <div aria-label="Checking sign-in" style={{ width: 40 }} /> : currentUser ? (
             <div style={{ position: "relative" }}>
               <button
                 type="button"
@@ -501,7 +501,7 @@ export const Navbar = ({
                 </div>
               )}
             </div>
-          ) : (
+          ) : handleSignIn && (
             <button
               type="button"
               onClick={handleLoginClick}

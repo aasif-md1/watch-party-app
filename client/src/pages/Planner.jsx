@@ -99,7 +99,7 @@ export default function Planner() {
       <TimePicker key={hash} hash={hash} />
       <section>
         <h2>How do we join at showtime?</h2>
-        <p>The plan link contains only the start time and duration. It doesn’t reserve a room. When you’re ready, <Link to="/room?action=create">create a room</Link> and send the separate invite to your group. Everyone signs in with Google to join.</p>
+        <p>The plan link contains only the start time and duration. It doesn’t reserve a room. When you’re ready, <Link to="/room?action=create">create a room</Link> and send the separate invite to your group. Friends can join as guests or sign in with Google.</p>
       </section>
       <section>
         <h2>What if the clocks change?</h2>

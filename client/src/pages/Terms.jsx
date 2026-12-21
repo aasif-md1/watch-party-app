@@ -386,7 +386,7 @@ export default function Terms() {
                 5. User Accounts & Google Identity Security
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
-                WatchParty provides optional Google OAuth 2.0 authentication to verify room ownership, persist display identities across sessions, and enable administrative controls.
+                You can create or join rooms as a guest or sign in with Google. Host permissions belong to the room session in the tab that created it. Keep your invite link and room ID within your group.
               </p>
               <ul style={{ margin: "0 0 16px 0", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
                 <li><strong>Account Integrity:</strong> You are responsible for maintaining the confidentiality of your Google account credentials and for all activities conducted under your authenticated session.</li>
@@ -466,13 +466,13 @@ export default function Terms() {
               
               <div style={{ display: "flex", flexDirection: "column", gap: "12px", margin: "16px 0" }}>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "16px" }}>
-                  <strong style={{ color: "#FFFFFF" }}>Host Moderation Powers:</strong> The creator of a virtual room holds temporary host privileges, including the authority to remove ("kick") disruptive participants, ban socket addresses from re-entering, restrict playback control permissions, and designate room access policies.
+                  <strong style={{ color: "#FFFFFF" }}>Host moderation</strong> allows the room creator to remove a participant’s current session. Anyone with the invite can return with a new session.
                 </div>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "16px" }}>
                   <strong style={{ color: "#FFFFFF" }}>Platform Enforcement Discretion:</strong> WatchParty reserves the unilateral right, though not the obligation, to terminate socket connections, disband active rooms, or block IP address ranges that violate these Terms or threaten platform stability.
                 </div>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "16px" }}>
-                  <strong style={{ color: "#FFFFFF" }}>In-Memory Ephemeral Purge:</strong> Rooms are volatile runtime structures. The moment all participants disconnect, or the host initiates a room disband, all associated socket buffers, participant lists, and in-memory chat histories are immediately dereferenced and destroyed.
+                  <strong style={{ color: "#FFFFFF" }}>Room expiry</strong> occurs after ten minutes without participants. The server then removes the room and its chat history from memory.
                 </div>
               </div>
             </section>

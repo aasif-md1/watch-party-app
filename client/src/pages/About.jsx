@@ -65,7 +65,7 @@ export default function About() {
       sub: "Invite link or room ID",
       guide: "/room?action=join",
       scenario: "Your friend sent a room ID instead of a video link.",
-      steps: "Select Join a room, enter the ID and choose your nickname. Sign in with Google if asked. The room already knows what you are watching."
+      steps: "Select Join a room, enter the ID and choose your nickname. Continue as a guest or with Google. The room already knows what you are watching."
     }
   ];
 
@@ -360,7 +360,7 @@ export default function About() {
                     3. Frictionless Experience
                   </div>
                   <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)" }}>
-                    WatchParty is free to use. Sign in with Google to create or join a room.
+                    WatchParty is free to use. Create or join a room as a guest or sign in with Google.
                   </p>
                 </div>
               </div>

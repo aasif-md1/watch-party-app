@@ -1,5 +1,7 @@
 // Only the backend knows the permanent Cloudflare TURN key.
 const TTL_SECONDS = 4 * 60 * 60;
+// Leave enough relay lifetime for a movie, including the cache window.
+const GUEST_TTL_SECONDS = 3 * 60 * 60;
 let firebaseKeys;
 
 async function verifyUser(token, project) {
@@ -23,16 +25,18 @@ function createTurnService(env, verify = verifyUser, request = fetch) {
   const cache = new Map();
   if (!TURN_KEY_ID || !TURN_KEY_API_TOKEN || !FIREBASE_PROJECT_ID) {
     console.warn("TURN unavailable. Set TURN_KEY_ID, TURN_KEY_API_TOKEN and FIREBASE_PROJECT_ID.");
-    return async () => [];
+    const unavailable = async () => [];
+    unavailable.forGuest = unavailable;
+    return unavailable;
   }
 
-  async function generate() {
+  async function generate(ttl) {
     const response = await request(
       `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(TURN_KEY_ID)}/credentials/generate-ice-servers`,
       {
         method: "POST",
         headers: { Authorization: `Bearer ${TURN_KEY_API_TOKEN}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ttl: TTL_SECONDS }),
+        body: JSON.stringify({ ttl }),
         signal: AbortSignal.timeout(4000),
       }
     );
@@ -47,7 +51,7 @@ function createTurnService(env, verify = verifyUser, request = fetch) {
     return relays;
   }
 
-  return async function getServers(token) {
+  async function getServers(token) {
     if (typeof token !== "string" || !token || token.length > 8192) return [];
     let uid;
     try {
@@ -56,19 +60,30 @@ function createTurnService(env, verify = verifyUser, request = fetch) {
       console.warn("TURN access denied. Check Firebase sign-in and project ID.");
       return [];
     }
-    // Reuse one grant for simultaneous viewers, reconnects and camera calls.
-    const existing = cache.get(uid);
+    return grant("firebase:" + uid, TTL_SECONDS);
+  }
+
+  // Only called by the room server after membership and peer checks.
+  getServers.forGuest = (memberId, allowNewGrant) => {
+    if (!memberId || typeof allowNewGrant !== "function") return [];
+    return grant("guest:" + memberId, GUEST_TTL_SECONDS, allowNewGrant);
+  };
+
+  function grant(key, ttl, allowNewGrant) {
+    const existing = cache.get(key);
     if (existing?.until > Date.now()) return existing.result;
+    if (allowNewGrant && !allowNewGrant()) return [];
     if (cache.size >= 1000) cache.delete(cache.keys().next().value);
     const entry = { until: Date.now() + 30 * 60 * 1000 };
-    entry.result = generate().catch(() => {
+    entry.result = generate(ttl).catch(() => {
       console.warn("Cloudflare TURN unavailable. Check the TURN key and provider status.");
       entry.until = Date.now() + 5000;
       return [];
     });
-    cache.set(uid, entry);
+    cache.set(key, entry);
     return entry.result;
-  };
+  }
+  return getServers;
 }
 
 module.exports = { createTurnService };

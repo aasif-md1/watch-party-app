@@ -42,7 +42,7 @@ export const publicPages = {
 
 export const faqs = [
   { q: "Is WatchParty free? Do I need an account?",
-    a: "WatchParty is free. Sign in with Google to create or join a room, then choose a nickname for that room. You don’t need a browser extension or a subscription." },
+    a: "WatchParty is free. Choose a nickname and select Continue as Guest to create or join a room without an account. Google sign-in is optional. You don’t need a browser extension or a subscription." },
   { q: "How do I watch YouTube together with friends?",
     a: "Choose Create a room, select YouTube Party and paste a YouTube link. Enter a nickname, create the room and send the invite link to friends. They can join without pasting the video link." },
   { q: "How does synchronized playback work?",
@@ -50,7 +50,7 @@ export const faqs = [
   { q: "How can I share my screen with audio?",
     a: "Create a Screen Share room on a computer. Enter the room, click Share Screen, choose a browser tab and turn on Share tab audio. Some browsers and protected videos restrict capture." },
   { q: "Can friends join on a phone?",
-    a: "Yes. Open the invite link in a mobile browser, enter a nickname and sign in. You can watch, chat and join a video call. Start screen sharing from a computer." },
+    a: "Yes. Open the invite link in a mobile browser, enter a nickname and continue as a guest or with Google. You can watch, chat and join a video call. Start screen sharing from a computer." },
   { q: "Who can join my watch party?",
-    a: "Anyone with the link or room ID can sign in and join. Send it only to people you trust. Larger groups may need more bandwidth, especially for screen sharing and video calls." },
+    a: "Anyone with the link or room ID can join as a guest. Send it only to people you trust. Larger groups may need more bandwidth, especially for screen sharing and video calls." },
 ];

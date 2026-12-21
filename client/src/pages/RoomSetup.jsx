@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { youtubeVideoId } from "../youtube";
 import { InviteActions } from "../components/RoomInvite";
+import { readRoomSession, saveRoomSession, roomErrors } from "../roomSession";
 import { parseInvite } from "../roomInvite";
 import { enterRoomDisplay } from "../roomDisplay";
 import { nanoid } from "nanoid";
@@ -15,8 +16,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
-  Lock,
-  X,
   AlertCircle,
 } from "lucide-react";
 
@@ -354,7 +353,7 @@ const labelStyle = {
 /* ──────────────────────────────────────────────────────────────────────── */
 
 const RoomSetup = () => {
-  const { user, signInWithGoogle } = useAuth();
+  const { user, loading, signInWithGoogle } = useAuth();
   const socket = useSocket();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -372,7 +371,10 @@ const RoomSetup = () => {
   });
   const [joinRoomId, setJoinRoomId] = useState(searchParams.get("id") || "");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(searchParams.has("expired") ? "This room has expired. Ask your host for a new link." : "");
+  const [error, setError] = useState(() => {
+    const reason = searchParams.get("reason");
+    return Object.hasOwn(roomErrors, reason) ? roomErrors[reason] : "";
+  });
   const [linkError, setLinkError] = useState("");
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
@@ -380,28 +382,12 @@ const RoomSetup = () => {
   const [generatedRoomId, setGeneratedRoomId] = useState("");
   const [showRoomCreated, setShowRoomCreated] = useState(false);
 
-
-  // Login state
-  const [showLoginOverlay, setShowLoginOverlay] = useState(false);
-  const pendingAction = useRef(null);
-
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
-
-  // Post-login auto-continue
-  useEffect(() => {
-    if (user && pendingAction.current) {
-      const action = pendingAction.current;
-      pendingAction.current = null;
-      setShowLoginOverlay(false);
-      if (action === "create") executeCreateRoom();
-      else if (action === "join") executeJoinRoom();
-    }
-  }, [user]);
 
   const handleVideoUrlChange = (e) => {
     const val = e.target.value.trim();
@@ -414,121 +400,85 @@ const RoomSetup = () => {
     }
   };
 
-  const validateCreateFields = () => {
+  const submitRoom = async (event) => {
+    event.preventDefault();
+    if (busy || loading) return;
     setError("");
-    if (!username.trim()) {
-      setError("Please enter your nickname.");
-      return false;
-    }
-    if (roomMode === "youtube") {
-      if (!videoUrl) {
-        setError("Paste a YouTube video link to start.");
-        return false;
-      }
-      if (!youtubeVideoId(videoUrl)) {
-        setLinkError("Please enter a valid YouTube video link");
-        return false;
-      }
-    }
-    return true;
-  };
+    const create = activeTab === "create";
+    const name = username.trim();
+    if (!name) return setError("Please enter your nickname.");
+    if (!/[^\p{Cf}\s]/u.test(name) || /[\p{Cc}\p{Bidi_Control}]/u.test(name)) return setError(roomErrors.nickname);
+    const videoId = youtubeVideoId(videoUrl);
+    const invite = parseInvite(joinRoomId);
+    if (create && roomMode === "youtube" && !videoId) return setError("Paste a valid YouTube video link to start.");
+    if (!create && !invite) return setError("Enter a valid room ID or WatchParty invite link.");
 
-  const executeCreateRoom = useCallback(async () => {
-    const newId = nanoid();
-    const trimmedUsername = username.trim();
-
-    // Dedicated unique hostUserId tied to this created room
-    const hostUserId = `host_${user?.uid ? user.uid.substring(0, 6) + '_' : ''}${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
-
+    const google = event.nativeEvent.submitter?.value === "google";
     setBusy(true);
     try {
-      const created = await socket.timeout(45000).emitWithAck("create_room", {
-        roomId: newId,
-        hostUserId,
-        hostUsername: trimmedUsername,
-        roomType: roomMode,
-        videoUrl: roomMode === "youtube" ? videoUrl : "",
-      });
-      if (!created) return setError("Could not create this room. Please try again.");
-      sessionStorage.setItem(`wp_host_${newId}`, hostUserId);
-      sessionStorage.setItem(`wp_nickname_${user.uid}_${newId}`, trimmedUsername);
-      setGeneratedRoomId(newId);
-      setShowRoomCreated(true);
-    } catch {
-      setError("The server is taking a while to connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }, [username, user, roomMode, videoUrl, socket]);
+      let uid = user?.uid;
+      if (google && !uid) {
+        try {
+          uid = (await signInWithGoogle()).uid;
+        } catch {
+          return setError("Google sign-in didn’t finish. Try again or continue as a guest.");
+        }
+      }
 
-  const executeJoinRoom = useCallback(async () => {
-    const id = parseInvite(joinRoomId);
-    setBusy(true);
-    try {
-      const result = await socket.timeout(45000).emitWithAck("lookup_room", id);
-      if (!result) return setError("Room not found. Check the ID or ask for a new invite.");
-      sessionStorage.setItem(`wp_nickname_${user.uid}_${id}`, username.trim());
-      localStorage.setItem("wp_roomMode", result.roomType);
-      enterRoomDisplay();
-      navigate(`/${result.roomType === "youtube" ? "stream" : "screen"}/${id}`);
-    } catch {
-      setError("Could not reach the room server. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }, [socket, joinRoomId, navigate, username, user]);
+      const sessionToken = (!create && readRoomSession(invite, uid)?.sessionToken) || nanoid(32);
+      const result = create
+        ? await socket.timeout(45000).emitWithAck("create_room", { roomType: roomMode, videoId, sessionToken })
+        : await socket.timeout(45000).emitWithAck("lookup_room", invite);
+      if (result?.error === "rate") return setError(roomErrors.rate);
+      if (create && !result?.roomId) return setError("Could not create this room. Please try again.");
+      if (!create && !result?.roomType) return setError("Room not found. Check the ID or ask for a new invite.");
 
-  const handleCreate = () => {
-    if (!validateCreateFields()) return;
-    if (!user) {
-      pendingAction.current = "create";
-      setShowLoginOverlay(true);
-      return;
-    }
-    executeCreateRoom();
-  };
-
-  const handleJoin = () => {
-    setError("");
-    if (!username.trim()) return setError("Please enter your nickname.");
-    if (!parseInvite(joinRoomId)) return setError("Enter a valid room ID or WatchParty invite link.");
-    if (!user) {
-      pendingAction.current = "join";
-      setShowLoginOverlay(true);
-      return;
-    }
-    executeJoinRoom();
-  };
-
-  const enterGeneratedRoom = () => {
-    const hostUserId =
-      sessionStorage.getItem(`wp_host_${generatedRoomId}`) ||
-      `host_${Date.now().toString(36)}`;
-    sessionStorage.setItem(`wp_host_${generatedRoomId}`, hostUserId);
-    sessionStorage.setItem(`wp_tab_uid_${generatedRoomId}`, hostUserId);
-    sessionStorage.setItem("wp_userId", hostUserId);
-    localStorage.removeItem(`wp_host_${generatedRoomId}`);
-
-    enterRoomDisplay();
-    if (roomMode === "youtube") {
-      sessionStorage.setItem(`wp_video_${generatedRoomId}`, videoUrl);
-      localStorage.setItem("wp_roomMode", "youtube");
-      navigate(`/stream/${generatedRoomId}`);
-    } else {
-      localStorage.setItem("wp_roomMode", "screenshare");
-      navigate(`/screen/${generatedRoomId}`);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    try {
-      await signInWithGoogle();
+      const id = create ? result.roomId : invite;
+      saveRoomSession(id, uid, name, sessionToken);
+      if (create) {
+        setGeneratedRoomId(id);
+        setShowRoomCreated(true);
+      } else {
+        enterRoom(id, result.roomType);
+      }
     } catch (err) {
-      pendingAction.current = null;
-      setShowLoginOverlay(false);
-      setError(err.code === "auth/popup-closed-by-user" ? "Sign-in cancelled. Try again when you’re ready." : "Could not sign in. Allow pop-ups and try again.");
+      setError(err.name === "SecurityError" || err.name === "QuotaExceededError"
+        ? "Allow session storage in this tab to enter a room."
+        : "Could not reach the room server. Please try again.");
+    } finally {
+      setBusy(false);
     }
   };
+
+  const enterRoom = (id, type) => {
+    enterRoomDisplay();
+    navigate('/' + (type === "youtube" ? "stream" : "screen") + '/' + id);
+  };
+
+  const buttonStyle = {
+    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+    width: "100%", minHeight: isMobile ? 44 : 48, border: "none", borderRadius: 10,
+    fontSize: "0.95rem", fontWeight: 650, cursor: busy || loading ? "wait" : "pointer",
+  };
+  const roomActions = (
+    <div style={{ display: "grid", gap: 10 }}>
+      <button type="submit" disabled={busy || loading}
+        style={{ ...buttonStyle, background: "linear-gradient(135deg, #E50914, #B80710)", color: "#fff" }}>
+        {busy ? "Connecting…" : loading ? "Please wait…" : !user ? "Continue as Guest"
+          : activeTab === "create" ? "Create Watch Room" : "Join Room"}
+        <ArrowRight size={17} />
+      </button>
+      {!user && !loading && <>
+        {signInWithGoogle && <button type="submit" value="google" disabled={busy}
+          style={{ ...buttonStyle, background: "#fff", color: "#121212" }}>
+          <GoogleIcon /> Continue with Google
+        </button>}
+        <p style={{ color: "#b5b5bc", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
+          No account needed. Your guest session stays in this tab.
+        </p>
+      </>}
+    </div>
+  );
 
   /* Room creation mode */
   const ModeSwitcher = () => (
@@ -764,12 +714,7 @@ const RoomSetup = () => {
                     </p>
                   </div>
 
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleCreate();
-                    }}
-                  >
+                  <form onSubmit={submitRoom}>
                     <ModeSwitcher />
 
                     {/* Nickname */}
@@ -852,34 +797,7 @@ const RoomSetup = () => {
                     )}
 
                     {error && <p role="alert" style={{ color: "#ff8993", marginBottom: 12, fontSize: 14 }}>{error}</p>}
-                    {/* Submit */}
-                    <motion.button
-                      type="submit"
-                      disabled={busy}
-                      whileHover={{ scale: 1.015 }}
-                      whileTap={{ scale: 0.98 }}
-                      style={{
-                        width: "100%",
-                        padding: isMobile ? "11px 16px" : "14px 20px",
-                        background:
-                          "linear-gradient(135deg, #E50914 0%, #B80710 100%)",
-                        border: "none",
-                        borderRadius: isMobile ? "10px" : "12px",
-                        color: "#FFFFFF",
-                        fontSize: isMobile ? "0.92rem" : "1rem",
-                        fontWeight: "600",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px",
-                        boxShadow: "0 6px 24px rgba(229, 9, 20, 0.4)",
-                        transition: "box-shadow 0.2s ease",
-                      }}
-                    >
-                      <Play size={isMobile ? 14 : 16} fill="#FFFFFF" />
-                      <span>{busy ? "Creating…" : "Create Watch Room"}</span>
-                    </motion.button>
+                    {roomActions}
                   </form>
                 </motion.div>
               )}
@@ -982,7 +900,7 @@ const RoomSetup = () => {
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={enterGeneratedRoom}
+                      onClick={() => enterRoom(generatedRoomId, roomMode)}
                       style={{
                         flex: 1,
                         padding: "12px 18px",
@@ -1063,12 +981,7 @@ const RoomSetup = () => {
                     </p>
                   </div>
 
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleJoin();
-                    }}
-                  >
+                  <form onSubmit={submitRoom}>
 
                     {/* Nickname */}
                     <div style={{ marginBottom: isMobile ? "10px" : "16px" }}>
@@ -1106,34 +1019,7 @@ const RoomSetup = () => {
                       />
                     </div>
                     {error && <p role="alert" style={{ color: "#ff8993", marginBottom: 12, fontSize: 14 }}>{error}</p>}
-                    {/* Submit */}
-                    <motion.button
-                      type="submit"
-                      disabled={busy}
-                      whileHover={{ scale: 1.015 }}
-                      whileTap={{ scale: 0.98 }}
-                      style={{
-                        width: "100%",
-                        padding: isMobile ? "11px 16px" : "14px 20px",
-                        background:
-                          "linear-gradient(135deg, #E50914 0%, #B80710 100%)",
-                        border: "none",
-                        borderRadius: isMobile ? "10px" : "12px",
-                        color: "#FFFFFF",
-                        fontSize: isMobile ? "0.92rem" : "1rem",
-                        fontWeight: "600",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px",
-                        boxShadow: "0 6px 24px rgba(229, 9, 20, 0.4)",
-                        transition: "box-shadow 0.2s ease",
-                      }}
-                    >
-                      <span>{busy ? "Joining…" : "Join Room"}</span>
-                      <ArrowRight size={isMobile ? 14 : 16} />
-                    </motion.button>
+                    {roomActions}
                   </form>
                 </motion.div>
               )}
@@ -1142,144 +1028,6 @@ const RoomSetup = () => {
 
         </motion.div>
       </div>
-
-      {/* ─── Login Overlay ─── */}
-      <AnimatePresence>
-        {showLoginOverlay && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 110,
-              background: "rgba(0, 0, 0, 0.85)",
-              backdropFilter: "blur(8px)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "20px",
-            }}
-            onClick={() => {
-              setShowLoginOverlay(false);
-              pendingAction.current = null;
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 14 }}
-              transition={{ type: "spring", stiffness: 450, damping: 30 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Sign in to continue"
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                width: "100%",
-                maxWidth: "400px",
-                background: "rgba(14, 14, 18, 0.92)",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                borderRadius: "16px",
-                padding: isMobile ? "28px 22px" : "36px 32px",
-                textAlign: "center",
-                boxShadow: "0 32px 80px rgba(0, 0, 0, 0.8)",
-                backdropFilter: "blur(40px)",
-              }}
-            >
-              <div
-                style={{
-                  width: "52px",
-                  height: "52px",
-                  borderRadius: "50%",
-                  background: "rgba(229, 9, 20, 0.15)",
-                  border: "2px solid #E50914",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 18px",
-                  color: "#E50914",
-                }}
-              >
-                <Lock size={24} />
-              </div>
-
-              <h3
-                style={{
-                  fontSize: isMobile ? "1.4rem" : "1.6rem",
-                  fontWeight: "600",
-                  color: "#FFFFFF",
-                  margin: "0 0 8px 0",
-                  fontFamily: "Inter, sans-serif",
-                }}
-              >
-                Sign In To Continue
-              </h3>
-              <p
-                style={{
-                  fontSize: "0.84rem",
-                  color: "rgba(255, 255, 255, 0.6)",
-                  margin: "0 0 26px 0",
-                  lineHeight: 1.5,
-                }}
-              >
-                Authentication is required to create or join a room securely.
-              </p>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleGoogleLogin}
-                style={{
-                  width: "100%",
-                  padding: "13px 20px",
-                  background: "#FFFFFF",
-                  border: "none",
-                  borderRadius: "10px",
-                  color: "#000000",
-                  fontSize: "0.92rem",
-                  fontWeight: "700",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "10px",
-                }}
-              >
-                <GoogleIcon size={18} />
-                <span>Continue with Google</span>
-              </motion.button>
-
-              <div
-                style={{
-                  marginTop: "18px",
-                  borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-                  paddingTop: "14px",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowLoginOverlay(false);
-                    pendingAction.current = null;
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "rgba(255, 255, 255, 0.4)",
-                    fontSize: "0.84rem",
-                    cursor: "pointer",
-                    padding: "4px 8px",
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Pulse animation keyframes */}
       <style>{`

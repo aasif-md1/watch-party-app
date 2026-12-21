@@ -17,23 +17,9 @@ const ScreenShareRoom = () => {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const socket = useSocket();
-  const { user, username } = useOutletContext();
+  const { sessionToken, username } = useOutletContext();
 
-  // Dedicated unique participant ID per tab/session to avoid ghost counts and tab collision
-  const [userId] = useState(() => {
-    const creatorHostId = sessionStorage.getItem(`wp_host_${roomId}`);
-    if (creatorHostId && typeof creatorHostId === "string" && creatorHostId.length > 5) {
-      return creatorHostId;
-    }
-    let tabUid = sessionStorage.getItem(`wp_tab_uid_${roomId}`);
-    if (!tabUid) {
-      const prefix = user?.uid ? `${user.uid.substring(0, 6)}_` : "user_";
-      tabUid = `${prefix}${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
-      sessionStorage.setItem(`wp_tab_uid_${roomId}`, tabUid);
-    }
-    return tabUid;
-  });
-
+  const [userId, setUserId] = useState("");
   const [isMobile, setIsMobile] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const { stream: remoteStream, status, watch, stop: stopViewing, retry } = useScreenViewer(socket, roomId);
@@ -49,11 +35,7 @@ const ScreenShareRoom = () => {
   const [showParticipantsDropdown, setShowParticipantsDropdown] = useState(false);
   const [chatToast, setChatToast] = useState(null);
 
-  // Strict Host determination: only host if hostId matches userId or this tab holds the creator token
-  const isHost = Boolean(
-    (hostId && hostId === userId) ||
-    (sessionStorage.getItem(`wp_host_${roomId}`) && sessionStorage.getItem(`wp_host_${roomId}`) === userId)
-  );
+  const isHost = Boolean(userId && hostId === userId);
 
   const localStreamRef = useRef(null);
   const isPresenterRef = useRef(false);
@@ -121,27 +103,17 @@ const ScreenShareRoom = () => {
     }
     closePeers();
     if (isPresenterRef.current) {
-      socket.emit("stop_screen_share", { room: roomId, userId });
+      socket.emit("stop_screen_share", { room: roomId });
     }
     isPresenterRef.current = false;
     setShareError("");
     setIsSharing(false);
     setIsPresenter(false);
-  }, [socket, roomId, userId, closePeers]);
+  }, [socket, roomId, closePeers]);
 
   // Join room & socket events
   useEffect(() => {
-    const isHostInitial = Boolean(
-      sessionStorage.getItem(`wp_host_${roomId}`) &&
-      sessionStorage.getItem(`wp_host_${roomId}`) === userId
-    );
-    const joinPayload = {
-      roomId,
-      roomType: "screenshare",
-      username,
-      userId,
-      isHost: isHostInitial,
-    };
+    const joinPayload = { roomId, username, sessionToken, roomType: "screenshare" };
 
     const handleShareStarted = ({ presenterId }) => {
       if (!presenterId || presenterId === socket.id || localStreamRef.current) return;
@@ -150,12 +122,19 @@ const ScreenShareRoom = () => {
       watch(presenterId);
     };
 
+    const handleShareBusy = (state) => {
+      stopSharing();
+      setShareError("Someone else is already sharing.");
+      handleShareStarted(state);
+    };
+
     const handleShareStopped = () => {
       stopViewing();
       if (!localStreamRef.current) setIsSharing(false);
     };
 
     const handleRoomState = (state) => {
+      setUserId(state.userId);
       setConnectionStatus("connected");
       if (state.hostId) setHostId(state.hostId);
       if (state.isScreenSharing) handleShareStarted(state);
@@ -171,7 +150,7 @@ const ScreenShareRoom = () => {
         localStreamRef.current &&
         localStreamRef.current.getVideoTracks().some((t) => t.readyState === "live")
       ) {
-        socket.emit("start_screen_share", { room: roomId, userId });
+        socket.emit("start_screen_share", { room: roomId });
       }
     };
 
@@ -193,7 +172,7 @@ const ScreenShareRoom = () => {
     };
 
     const handleUnavailable = data => {
-      if (data.roomId === roomId) navigate("/room?action=join&expired=1", { replace: true });
+      if (data.roomId === roomId) navigate("/room?action=join&reason=" + encodeURIComponent(data.reason || "expired"), { replace: true });
     };
     socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
@@ -203,11 +182,13 @@ const ScreenShareRoom = () => {
     socket.on("member_count_update", (count) => setMemberCount(count));
     socket.on("kicked_from_room", handleKicked);
 
+    socket.on("share_busy", handleShareBusy);
     socket.on("screen_share_started", handleShareStarted);
     socket.on("screen_share_stopped", handleShareStopped);
     if (socket.connected) handleConnect();
 
     return () => {
+      socket.off("share_busy", handleShareBusy);
       socket.off("screen_share_started", handleShareStarted);
       socket.off("screen_share_stopped", handleShareStopped);
       socket.off("room_unavailable", handleUnavailable);
@@ -219,7 +200,7 @@ const ScreenShareRoom = () => {
       socket.off("kicked_from_room", handleKicked);
       stopSharing();
     };
-  }, [socket, roomId, username, userId, navigate, stopSharing, watch, stopViewing, prunePeers]);
+  }, [socket, roomId, username, sessionToken, navigate, stopSharing, watch, stopViewing, prunePeers]);
 
   const startSharing = async () => {
     const isMobileDevice =
@@ -265,7 +246,7 @@ const ScreenShareRoom = () => {
       isPresenterRef.current = true;
       setIsSharing(true);
       setIsPresenter(true);
-      socket.emit("start_screen_share", { room: roomId, userId });
+      socket.emit("start_screen_share", { room: roomId });
 
       stream.getVideoTracks()[0].onended = () => stopSharing();
     } catch (err) {
@@ -282,7 +263,6 @@ const ScreenShareRoom = () => {
     socket.emit("kick_user", {
       roomId,
       targetUserId,
-      requesterUserId: userId,
     });
   };
 

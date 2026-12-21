@@ -43,3 +43,19 @@ test("a failed provider request leaves direct connections available", async () =
   const service = createTurnService(env, async () => "user", async () => ({ ok: false }));
   assert.deepEqual(await service("token"), []);
 });
+
+test("guest grants are time-limited, cached by participant and charged once", async () => {
+  let issued = 0;
+  const service = createTurnService(env, async () => { throw new Error(); }, async (_, options) => {
+    issued++;
+    assert.equal(JSON.parse(options.body).ttl, 10800);
+    return { ok: true, json: async () => ({ iceServers: [
+      { urls: ["turn:turn.cloudflare.com:3478"], username: "test", credential: "temporary" },
+    ] }) };
+  });
+  assert.deepEqual(await service.forGuest("one", () => false), []);
+  assert.equal((await service.forGuest("one", () => true)).length, 1);
+  assert.equal((await service.forGuest("one", () => false)).length, 1);
+  assert.deepEqual(await service.forGuest("two", () => false), []);
+  assert.equal(issued, 1);
+});

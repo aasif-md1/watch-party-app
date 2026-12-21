@@ -39,14 +39,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
     }, 300);
   };
 
-  const [messageList, setMessageList] = useState(() => {
-    try {
-      const saved = localStorage.getItem(`wp_chat_${room}`);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [messageList, setMessageList] = useState([]);
 
   const messagesContainerRef = useRef(null);
   const inputRef = useRef(null);
@@ -63,36 +56,12 @@ const ChatBox = ({ socket, room, username, userId }) => {
 
   useEffect(() => {
     scrollToBottom("smooth");
-    try {
-      localStorage.setItem(`wp_chat_${room}`, JSON.stringify(messageList));
-    } catch {}
   }, [messageList, room]);
 
   const sendMessage = () => {
     const trimmedMsg = currentMessage.trim();
-    if (trimmedMsg !== "" && trimmedMsg.length <= 500) {
-      const messageId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      const messageData = {
-        id: messageId,
-        room,
-        author: username,
-        message: trimmedMsg,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        isSystem: false,
-        replyTo: replyingTo
-          ? {
-              id: replyingTo.id,
-              author: replyingTo.author,
-              message: replyingTo.message.slice(0, 120),
-            }
-          : null,
-        reactions: {},
-      };
-
-      socket.emit("send_message", messageData);
-
-      messageData.message = DOMPurify.sanitize(messageData.message);
-      setMessageList((list) => [...list, messageData]);
+    if (trimmedMsg !== "" && trimmedMsg.length <= 500 && socket.connected && userId) {
+      socket.emit("send_message", { room, message: trimmedMsg, replyTo: replyingTo && { id: replyingTo.id } });
       setCurrentMessage("");
       setReplyingTo(null);
 
@@ -231,7 +200,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
     };
 
     const historyHandler = (history) => {
-      if (Array.isArray(history) && history.length > 0) {
+      if (Array.isArray(history)) {
         const sanitizedHistory = history.map((msg) => ({
           ...msg,
           id: msg.id || `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -294,7 +263,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
               );
             }
 
-            const isMe = content.author === username;
+            const isMe = content.userId === userId;
             const emojiOnly = isOnlyEmojis(content.message);
             const isHeart = isHeartEmoji(content.message);
             const reactionsMap = content.reactions || {};

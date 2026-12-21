@@ -1,6 +1,6 @@
 # WatchParty
 
-[Open WatchParty](https://watchparty.website/) to watch YouTube together, share a browser tab with audio, chat or join a video call. The app runs in the browser. Hosts and guests sign in with Google to use a room.
+[Open WatchParty](https://watchparty.website/) to watch YouTube together, share a browser tab with audio, chat or join a video call. The app runs in the browser. Choose a nickname and continue as a guest or sign in with Google.
 
 [![WatchParty room with a video player and chat sidebar](client/public/images/cinematic-room-preview.webp)](https://watchparty.website/)
 
@@ -8,7 +8,7 @@
 
 1. [Compare time zones in the watch party planner](https://watchparty.website/watch-party-planner). Pick a date and duration, then send the plan link. Each friend sees their own local time. The planner is free to use without signing in.
 2. At showtime, choose a room type below. Create the room and send the separate invite link to your group. The plan itself doesn't open a room.
-3. Ask friends to join with the invite or room ID. Keep both within your group. Anyone with either can sign in to join.
+3. Ask friends to join with the invite or room ID. Keep both within your group. Anyone with either can join as a guest. Host permissions depend on a private per-room token in the creator’s tab. Removing someone blocks that session, but they can return with a new session if they still have the link.
 
 | What you want to do | How it works |
 | --- | --- |
@@ -19,7 +19,9 @@
 
 The React client uses Vite to prerender public pages. The Node.js server coordinates rooms and playback over Socket.IO. Calls and screen sharing use WebRTC. Firebase handles Google sign-in.
 
-Run the client and server tests with `node --test client/tests/*.test.js server/turn.test.js` after installing the dependencies in each directory. Build the site with `npm --prefix client run build`.
+On Render or with `NODE_ENV=production`, the room server accepts connections from https://watchparty.website and https://www.watchparty.website. To use additional frontends, set `CLIENT_ORIGINS` to a comma-separated list of exact origins including the scheme. Deploy the new server and client together. Existing browser tabs will need a refresh after the room protocol changes.
+
+Run the client and server tests with `node --test client/tests/*.test.js server/*.test.js` after installing the dependencies in each directory. Build the site with `npm --prefix client run build`.
 
 ## Screen sharing across networks
 
@@ -27,8 +29,8 @@ WatchParty uses WebRTC for media. When a direct connection fails, Cloudflare TUR
 
 1. In [Cloudflare Realtime → TURN Server](https://developers.cloudflare.com/realtime/turn/generate-credentials/), create a TURN key and save its ID and secret. Check the account's usage limits and billing before deploying.
 2. In the Render backend service's Environment settings, set `TURN_KEY_ID` to the ID and `TURN_KEY_API_TOKEN` to the TURN key secret. Set `FIREBASE_PROJECT_ID` to the same project ID as the frontend's `VITE_FIREBASE_PROJECT_ID`. Use Node.js 22 or newer. For local testing, copy `server/.env.local.example` to the ignored `server/.env.local` and run the backend from `server/`.
-3. Keep the TURN key out of tracked files, including `server/.env`, and all `VITE_*` variables. The backend checks the Firebase ID token and room membership before issuing temporary credentials.
-4. Deploy the backend first and then the client. Sign in on both devices. Keep the laptop on Wi-Fi, turn off Wi-Fi on the phone, and join the same room. Share a browser tab with **Share tab audio** enabled. Tap **Tap for sound** on the phone if prompted.
+3. Keep the TURN key out of tracked files, including `server/.env`, and all `VITE_*` variables. The backend checks active room membership and requires a second participant. It validates Firebase tokens for signed-in users. Guests receive rate-limited, three-hour credentials cached by room identity. Monitor relay usage, since anonymous participants can still incur bandwidth costs.
+4. Deploy the backend first and then the client. Test as guests on both devices, then repeat with Google sign-in. Keep the laptop on Wi-Fi, turn off Wi-Fi on the phone, and join the same room. Share a browser tab with **Share tab audio** enabled. Tap **Tap for sound** on the phone if prompted.
 
 To verify relay use, open `chrome://webrtc-internals` on the laptop before sharing. A selected ICE candidate pair with type `relay` on either side confirms TURN use. A working direct connection can also be selected across networks.
 

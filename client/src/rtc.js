@@ -10,8 +10,8 @@ export async function getIceConfig(socket, room) {
   // Never send a Firebase bearer token over an insecure LAN connection.
   if (!window.isSecureContext && import.meta.env.DEV) return { iceServers: stun };
   try {
-    const token = await auth.currentUser?.getIdToken();
-    if (token && socket.connected) {
+    const token = await auth?.currentUser?.getIdToken();
+    if (socket.connected) {
       const servers = await socket.timeout(9000).emitWithAck("get_turn_servers", { room, token });
       if (servers?.length) return { iceServers: [...stun, ...servers] };
     }

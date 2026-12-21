@@ -14,30 +14,15 @@ const StreamRoom = () => {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const socket = useSocket();
-  const { user, username } = useOutletContext();
+  const { sessionToken, username } = useOutletContext();
   const playerRef = useRef(null);
 
-  // Dedicated unique participant ID per tab/session to avoid ghost counts and tab collision
-  const [userId] = useState(() => {
-    const creatorHostId = sessionStorage.getItem(`wp_host_${roomId}`);
-    if (creatorHostId && typeof creatorHostId === "string" && creatorHostId.length > 5) {
-      return creatorHostId;
-    }
-    let tabUid = sessionStorage.getItem(`wp_tab_uid_${roomId}`);
-    if (!tabUid) {
-      const prefix = user?.uid ? `${user.uid.substring(0, 6)}_` : "user_";
-      tabUid = `${prefix}${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
-      sessionStorage.setItem(`wp_tab_uid_${roomId}`, tabUid);
-    }
-    return tabUid;
-  });
-
-  const videoUrl = sessionStorage.getItem(`wp_video_${roomId}`) || "";
+  const [userId, setUserId] = useState("");
   const [connected, setConnected] = useState(false);
   const pendingSeek = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [serverVideoUrl, setServerVideoUrl] = useState(videoUrl);
+  const [serverVideoUrl, setServerVideoUrl] = useState("");
   const [activeTab, setActiveTab] = useState("chat");
   const [showSidebar, setShowSidebar] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -47,11 +32,7 @@ const StreamRoom = () => {
   const [showParticipantsDropdown, setShowParticipantsDropdown] = useState(false);
   const [chatToast, setChatToast] = useState(null);
 
-  // Strict Host determination: only host if hostId matches userId or this tab holds creator token
-  const isHost = Boolean(
-    (hostId && hostId === userId) ||
-    (sessionStorage.getItem(`wp_host_${roomId}`) && sessionStorage.getItem(`wp_host_${roomId}`) === userId)
-  );
+  const isHost = Boolean(userId && hostId === userId);
 
   const chatToastTimer = useRef(null);
   const isHandlingSync = useRef(false);
@@ -108,24 +89,14 @@ const StreamRoom = () => {
   }, [activeTab, showSidebar]);
 
   useEffect(() => {
-    const isHostInitial = Boolean(
-      sessionStorage.getItem(`wp_host_${roomId}`) &&
-      sessionStorage.getItem(`wp_host_${roomId}`) === userId
-    );
-    const joinPayload = {
-      roomId,
-      videoUrl,
-      roomType: "youtube",
-      username,
-      userId,
-      isHost: isHostInitial,
-    };
+    const joinPayload = { roomId, username, sessionToken, roomType: "youtube" };
 
     const joinRoom = () => socket.emit("join_room", joinPayload);
     if (socket.connected) joinRoom();
     const onDisconnect = () => setConnected(false);
 
     const handleRoomState = (state) => {
+      setUserId(state.userId);
       if (state.hostId) setHostId(state.hostId);
       setConnected(true);
       setServerVideoUrl(state.videoUrl || "");
@@ -174,7 +145,7 @@ const StreamRoom = () => {
     };
 
     const handleUnavailable = data => {
-      if (data.roomId === roomId) navigate("/room?action=join&expired=1", { replace: true });
+      if (data.roomId === roomId) navigate("/room?action=join&reason=" + encodeURIComponent(data.reason || "expired"), { replace: true });
     };
     socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
@@ -197,7 +168,7 @@ const StreamRoom = () => {
       socket.off("member_count_update");
       socket.off("kicked_from_room", handleKicked);
     };
-  }, [socket, roomId, videoUrl, username, userId, navigate]);
+  }, [socket, roomId, username, sessionToken, navigate]);
 
   const handleProgress = useCallback((state) => {
     if (!playing || isBuffering.current || isHandlingSync.current) return;
@@ -239,7 +210,6 @@ const StreamRoom = () => {
     socket.emit("kick_user", {
       roomId,
       targetUserId,
-      requesterUserId: userId,
     });
   };
 

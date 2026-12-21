@@ -284,21 +284,21 @@ export default function Privacy() {
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "6px" }}>A. Authentication Profile (Google OAuth 2.0)</div>
                   <p style={{ margin: 0, fontSize: "0.92rem", color: "rgba(255, 255, 255, 0.7)" }}>
-                    Google sign-in provides your account ID, email, display name, and profile image through Firebase Authentication. Your profile name appears in the navigation bar. Other participants see the nickname you choose for that room. We do not request or access contacts, drive files, or account passwords.
+                    You can create or join a room with just a nickname. If you choose Google sign-in, Firebase provides your account ID, email, display name, and profile image. Your profile name appears in the navigation bar. Other participants see the nickname you choose for that room. We do not request or access contacts, drive files, or account passwords.
                   </p>
                 </div>
 
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "6px" }}>B. Virtual Room Tokens & Peer Metadata</div>
                   <p style={{ margin: 0, fontSize: "0.92rem", color: "rgba(255, 255, 255, 0.7)" }}>
-                    When a room is created, our backend generates an encrypted nano-identifier (e.g., <code>k8X2-m9Pq</code>) that serves as the room lookup token. We record temporary socket connection IDs, client user-agent strings, and transport protocol capabilities (WebSockets vs. long-polling fallbacks) to maintain synchronized connection health.
+                    Anyone with the room ID or invite can join. Keep it within your group. Your tab stores a separate private token for each room. The server uses this token to recognize you on reconnect and to check host permissions. Other participants see your room nickname and a temporary participant ID.
                   </p>
                 </div>
 
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "20px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "6px" }}>C. Telemetry & Security Diagnostics</div>
                   <p style={{ margin: 0, fontSize: "0.92rem", color: "rgba(255, 255, 255, 0.7)" }}>
-                    To guard against denial-of-service (DDoS) attacks and brute-force room ID scrapers, our edge network temporarily processes client IP addresses in volatile memory buffers for rate-limiting. These IP logs are automatically rotated and purged without being correlated to personal account identities.
+                    The room server uses temporary in-memory counters keyed by network address to limit repeated requests for rooms and media relay access.
                   </p>
                 </div>
               </div>
@@ -337,7 +337,7 @@ export default function Privacy() {
               </p>
               <ul style={{ margin: "0 0 16px 0", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "10px" }}>
                 <li><strong>End-to-End Media Encryption (DTLS/SRTP):</strong> WebRTC audio and video packets are encrypted in transit using industry-standard Datagram Transport Layer Security (DTLS) and Secure Real-time Transport Protocol (SRTP). Only authorized peers in your room possess the cryptographic session keys to decrypt your stream.</li>
-                <li><strong>No Central Video Recording:</strong> WatchParty servers act purely as signaling coordinators (exchanging SDP offers, answers, and ICE candidate network route tokens). Once the peer-to-peer or selective forwarding mesh is established, your audio and video streams flow directly between participants. Our servers do not capture, record, store, or inspect your screen content or camera feeds.</li>
+                <li><strong>Media connections</strong> run directly between participants or through a TURN relay. The room server coordinates the connection and does not record your camera or shared screen.</li>
                 <li><strong>Explicit Browser Consent:</strong> Screen capture and webcam access can never be triggered programmatically without explicit browser permission dialogues prompted to the user. You retain full control to terminate sharing at any instant.</li>
               </ul>
             </section>
@@ -354,7 +354,7 @@ export default function Privacy() {
                 <ul style={{ margin: 0, paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.92rem" }}>
                   <li><strong>Volatile RAM Retention:</strong> Text chat messages, emoji reactions, and video timestamps exist exclusively in volatile node memory while a room is active.</li>
                   <li><strong>Zero Disk Persistence:</strong> We do not log message transcripts to MySQL, MongoDB, PostgreSQL, or persistent block storage.</li>
-                  <li><strong>Immediate Disband Purge:</strong> When all participants exit a room or when the host disbands the session, the room token and all associated memory structures are instantly dereferenced and garbage-collected from server memory.</li>
+                  <li><strong>Room expiry:</strong> The server deletes a room and its chat history after ten minutes without participants. Anyone who joins before it expires can read the room history.</li>
                 </ul>
               </div>
             </section>
@@ -383,14 +383,9 @@ export default function Privacy() {
                       <td style={{ padding: "12px 16px" }}>Persistent until cleared</td>
                     </tr>
                     <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_nickname_[uid]_[roomId]</td>
-                      <td style={{ padding: "12px 16px" }}>Keeps your chosen nickname when you refresh the same room</td>
+                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_session_[roomId]</td>
+                      <td style={{ padding: "12px 16px" }}>Your nickname, private room token and account ID if signed in</td>
                       <td style={{ padding: "12px 16px" }}>Current tab session</td>
-                    </tr>
-                    <tr>
-                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_roomMode</td>
-                      <td style={{ padding: "12px 16px" }}>Remembers your last selected room mode (YouTube vs. Screen Share)</td>
-                      <td style={{ padding: "12px 16px" }}>Session / Persistent</td>
                     </tr>
                   </tbody>
                 </table>
@@ -408,7 +403,7 @@ export default function Privacy() {
               <ul style={{ margin: 0, paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
                 <li><strong>Google Cloud & Firebase:</strong> Provides Google Identity OAuth 2.0 authentication endpoints and edge distribution.</li>
                 <li><strong>YouTube (Alphabet Inc.):</strong> Delivers embedded public video playback streams and official API player controls.</li>
-                <li><strong>Cloudflare / Global CDN:</strong> Provides edge reverse proxying, DDoS mitigation, and SSL/TLS 1.3 transport encryption.</li>
+                <li><strong>Cloudflare</strong> provides network services and can relay encrypted screen sharing and call traffic when a direct connection fails.</li>
               </ul>
             </section>
 
@@ -418,7 +413,7 @@ export default function Privacy() {
                 8. Data Retention & Deletion Procedures
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
-                Because our application operates with an ephemeral-first topology, the vast majority of session data ceases to exist milliseconds after a session concludes. For user profile metadata associated with Google Sign-In, records are maintained only for the lifetime of your active user account.
+                Room state expires after ten minutes without participants. The browser stores your room credential for the tab session. For user profile metadata associated with Google Sign-In, records are maintained only for the lifetime of your active user account.
               </p>
               <p style={{ margin: 0 }}>
                 You may request complete account deletion and purge of any cached profile associations by emailing <strong style={{ overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</strong> or submitting a request via our Contact Desk. Verification and deletion are executed within thirty (30) business days.
@@ -456,7 +451,7 @@ export default function Privacy() {
                 </div>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255,255,255,0.08)", padding: "16px", borderRadius: "8px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "4px" }}>Cryptographic Tokens</div>
-                  <div style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.6)" }}>Room access keys use high-entropy random nanoids to prevent sequential ID guessing.</div>
+                  <div style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.6)" }}>Room IDs are randomly generated on the server.</div>
                 </div>
                 <div style={{ background: "#0E0E12", border: "1px solid rgba(255,255,255,0.08)", padding: "16px", borderRadius: "8px" }}>
                   <div style={{ fontWeight: "700", color: "#FFFFFF", marginBottom: "4px" }}>XSS & Sanity Filters</div>

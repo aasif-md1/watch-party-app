@@ -1,5 +1,6 @@
 import React from "react";
 import { Navigate, Outlet, useParams } from "react-router-dom";
+import { readRoomSession } from "../roomSession";
 import { useAuth } from "../hooks/useAuth";
 
 const ProtectedRoute = () => {
@@ -37,7 +38,7 @@ const ProtectedRoute = () => {
             letterSpacing: "1px",
           }}
         >
-          Checking authentication...
+          Checking room session…
         </span>
         <style>{`
           @keyframes protectedSpin {
@@ -48,12 +49,12 @@ const ProtectedRoute = () => {
     );
   }
 
-  const username = user && sessionStorage.getItem(`wp_nickname_${user.uid}_${roomId}`);
-  if (!username) {
-    return <Navigate to={roomId ? `/room?action=join&id=${encodeURIComponent(roomId)}` : "/"} replace />;
+  const session = readRoomSession(roomId, user?.uid);
+  if (!session) {
+    return <Navigate to={roomId ? '/room?action=join&id=' + encodeURIComponent(roomId) : "/"} replace />;
   }
 
-  return <Outlet context={{ user, username }} />;
+  return <Outlet key={roomId} context={session} />;
 };
 
 export default ProtectedRoute;
