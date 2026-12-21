@@ -44,9 +44,7 @@
 .invite-buttons button { flex: 1 0 auto; padding-inline: 10px; }
 .invite-buttons button[aria-label] { flex-grow: 0; }
 .invite-options [role=status] { min-height: 23px; text-align: center; color: #d0d1d6; font-size: 13px; padding-top: 2px; }
-.header-left > span.room-badge { max-width: 14ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media(max-width: 900px) {
-  .header-left > span.room-badge { display: none !important; }
   .header-left .sync-text { display: none; }
   .header-left > a { margin-right: 0 !important; }
 }

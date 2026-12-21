@@ -1,0 +1,171 @@
+/* Keep the nickname at its natural width and wrap it only when the
+   other room controls need the space. */
+header:is(.screen-room-header, .stream-room-header) {
+  height: auto;
+  flex: none;
+  column-gap: 10px;
+  padding-block: 3px;
+}
+:is(.screen-room-header, .stream-room-header) .header-left { min-width: 0; }
+:is(.screen-room-header, .stream-room-header) :is(.header-left > :not(.room-nickname), .header-actions) { flex: none; }
+.room-people, .room-nickname, .participant-host, .room-people-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.room-people, .room-nickname {
+  gap: 7px;
+  padding: 5px 10px;
+  min-height: 33px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f6f6fa;
+}
+.room-people svg { color: #bbbcc7; }
+.room-people-trigger, .participants-dialog button { cursor: pointer; }
+.room-people-trigger:hover, .participants-close:hover, .participants-confirm button:hover {
+  background: #ffffff1a;
+}
+.room-people-trigger:focus-visible, .participants-dialog button:focus-visible {
+  outline: 2px solid #ff7783;
+  outline-offset: 2px;
+}
+.room-people-count {
+  font-size: 12px;
+  font-weight: 650;
+  color: #f6f6fa;
+  background: #ffffff17;
+  min-width: 21px;
+  padding: 2px 5px;
+  line-height: 17px;
+  border-radius: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.room-nickname { min-width: 0; border-color: transparent; background: none; padding-inline: 0; }
+.room-nickname svg { flex: none; color: #bfc0cc; }
+.room-nickname svg.lucide-crown { color: #ff5264; }
+.participant-name { min-width: 0; overflow-wrap: anywhere; }
+.participant-host {
+  flex: none;
+  background: #ff243817;
+  color: #ff8290;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 3px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.participants-dialog {
+  width: min(424px, calc(100vw - 28px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  border-radius: 18px;
+  border: 1px solid #ffffff26;
+  box-shadow: 0 25px 80px #000a;
+  background: #15151b;
+  color: #f8f8fa;
+  color-scheme: dark;
+}
+.participants-dialog::backdrop { background: #030307b8; }
+.participants-panel { padding: 18px 22px; }
+.participants-heading, .participants-heading h2, .participants-list li,
+.participant-remove, .participants-confirm > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.participants-heading { justify-content: space-between; padding-bottom: 12px; }
+.participants-heading h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+.participants-close, .participant-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.participants-close { background: #ffffff0b; color: #cccdd6; }
+.participants-list { max-height: 55dvh; overflow-y: auto; overscroll-behavior: contain; }
+.participants-list li {
+  border-top: 1px solid #ffffff13;
+  min-height: 64px;
+  padding: 10px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.participants-list .participant-name { flex: 1; }
+.participant-avatar { background: #30313e; color: #e0e1ff; }
+.participant-avatar.own { background: #ff243819; color: #ff7181; }
+.participant-remove, .participants-confirm button {
+  flex: none;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9px;
+  border: 1px solid #ffffff24;
+}
+.participant-remove { color: #ff8996; }
+.participant-remove:hover { background: #ff243817; border-color: #ff63754a; }
+.participants-empty, .participants-notice, .participants-confirm p + p {
+  color: #b8b8c5;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-top: 10px;
+}
+.participants-notice:not(:empty) { color: #eeeef4; overflow-wrap: anywhere; }
+.participants-notice:empty { padding: 0; }
+.participants-confirm > div { margin-top: 22px; justify-content: flex-end; }
+.participants-confirm button { min-height: 42px; padding-inline: 18px; }
+.participants-confirm .participants-confirm-remove { background: #da1024; color: white; border-color: transparent; }
+.participants-confirm .participants-confirm-remove:hover { background: #ed1229; }
+.participants-confirm button:disabled { opacity: 0.65; cursor: wait; }
+
+@media (max-width: 1040px) {
+  .room-people-label { display: none; }
+  .room-people { gap: 5px; padding-inline: 7px; }
+  .room-nickname { font-size: 12px; }
+}
+@media (max-width: 900px) {
+  .room-nickname .participant-host { display: none; }
+  :is(.screen-room-header, .stream-room-header) .header-left { gap: 8px; }
+  :is(.screen-room-header, .stream-room-header) .header-left > a img {
+    content: url("/logo_symbol.webp");
+    width: 26px !important;
+  }
+}
+@media (max-width: 760px) {
+  .screen-room-header .header-actions :is(.btn-share, .btn-stop) { padding: 8px; }
+  .screen-room-header .header-actions :is(.btn-share, .btn-stop) span { display: none; }
+}
+@media (max-width: 600px) {
+  header:is(.screen-room-header, .stream-room-header) {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  header:is(.screen-room-header, .stream-room-header) .header-left { display: contents; }
+  header:is(.screen-room-header, .stream-room-header) .header-actions { margin-left: auto; gap: 5px; }
+  header:is(.screen-room-header, .stream-room-header) :is(.status-dot, .sync-indicator) { order: 2; }
+  .room-nickname { order: 1; flex: 1 0 calc(100% - 20px); padding: 1px 0; min-height: 22px; justify-content: flex-start; }
+  .room-nickname .participant-host { display: inline-flex; padding-block: 1px; }
+  .room-people { gap: 3px; padding-inline: 5px; }
+  .participants-panel { padding: 14px; }
+  .participant-remove { min-height: 42px; }
+  .participants-confirm button { flex: 1; }
+}
+@media (max-width: 406px) {
+  .screen-room-header:has(.btn-share, .btn-stop) .header-left > a { display: none !important; }
+  .participant-remove svg { display: none; }
+}
+@media (max-width: 360px) {
+  header:is(.screen-room-header, .stream-room-header) .header-left > a { display: none !important; }
+  .room-people-trigger svg:last-child { display: none; }
+}

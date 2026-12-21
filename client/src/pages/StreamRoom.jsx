@@ -3,11 +3,12 @@ import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom
 import { useSocket } from "../hooks/useSocket";
 import VideoPlayer from "../components/VideoPlayer";
 import RoomInvite from "../components/RoomInvite";
+import RoomParticipants from "../components/RoomParticipants";
 import RoomFullscreen from "../components/RoomFullscreen";
 import ChatBox from "../components/ChatBox";
 import VideoChat from "../components/VideoChat";
 import { BrandLogo } from "../components/BrandLogo";
-import { MessageSquare, Video, Users, UserMinus, Crown } from "lucide-react";
+import { MessageSquare, Video } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const StreamRoom = () => {
@@ -29,32 +30,17 @@ const StreamRoom = () => {
   const [memberCount, setMemberCount] = useState(1);
   const [roomUsers, setRoomUsers] = useState([]);
   const [hostId, setHostId] = useState("");
-  const [showParticipantsDropdown, setShowParticipantsDropdown] = useState(false);
   const [chatToast, setChatToast] = useState(null);
-
-  const isHost = Boolean(userId && hostId === userId);
 
   const chatToastTimer = useRef(null);
   const isHandlingSync = useRef(false);
   const lastSyncSent = useRef(0);
   const isBuffering = useRef(false);
-  const dropdownRef = useRef(null);
 
   useEffect(() => () => {
     if (socket.connected) socket.emit("leave_room", roomId);
     clearTimeout(chatToastTimer.current);
   }, [roomId, socket]);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setShowParticipantsDropdown(false);
-      }
-    };
-    window.addEventListener("mousedown", handleClickOutside);
-    return () => window.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   useEffect(() => {
     const check = () => {
@@ -139,9 +125,8 @@ const StreamRoom = () => {
       if (hId) setHostId(hId);
     };
 
-    const handleKicked = (data) => {
-      alert(data?.reason || "You were removed from the room by the host.");
-      navigate("/");
+    const handleKicked = () => {
+      navigate("/room?action=join&reason=removed", { replace: true });
     };
 
     const handleUnavailable = data => {
@@ -202,17 +187,6 @@ const StreamRoom = () => {
     isBuffering.current = false;
   }, []);
 
-  const handleKickUser = (targetUserId, targetUsername) => {
-    if (!isHost) return;
-    const confirmKick = window.confirm(`Are you sure you want to remove "${targetUsername}" from the room?`);
-    if (!confirmKick) return;
-
-    socket.emit("kick_user", {
-      roomId,
-      targetUserId,
-    });
-  };
-
   return (
     <div className="stream-room-root">
       {/* Header */}
@@ -227,122 +201,8 @@ const StreamRoom = () => {
           </Link>
           <RoomInvite roomId={roomId} />
 
-          {/* Members Indicator: Clean info badge for users, Interactive Dropdown ONLY for Host */}
-          {!isHost ? (
-            <div className="room-badge room-members-indicator" title="Active participants in room">
-              <Users size={12} style={{ color: "#94a3b8" }} />
-              <span>{memberCount}</span>
-            </div>
-          ) : (
-            <div className="host-members-wrapper" ref={dropdownRef}>
-              <button
-                className={`room-badge host-members-btn ${showParticipantsDropdown ? "active" : ""}`}
-                onClick={() => setShowParticipantsDropdown(!showParticipantsDropdown)}
-                title="Room Management (Host only)"
-              >
-                <Users size={12} style={{ color: "#FF1028" }} />
-                <span>{memberCount}</span>
-                <span className="host-pill">
-                  <Crown size={10} strokeWidth={2.4} />
-                  HOST
-                </span>
-              </button>
-
-              {/* Host-only compact smooth dropdown */}
-              <AnimatePresence>
-                {showParticipantsDropdown && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="host-popover"
-                  >
-                    <div className="host-popover-header">
-                      <span className="popover-title">Room Users</span>
-                      <span className="popover-badge">{roomUsers.length || memberCount}</span>
-                    </div>
-
-                    <div className="host-popover-list">
-                      {/* Host first at top */}
-                      <div className="popover-user-row host-row">
-                        <div className="user-avatar host-avatar">
-                          {username.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="user-details">
-                          <span className="user-name">
-                            {username}
-                            <span className="you-label">(You)</span>
-                          </span>
-                          <span className="user-role-tag">
-                            <Crown size={9} strokeWidth={2.5} />
-                            Host
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Other room users */}
-                      {roomUsers
-                        .filter((u) => u.userId !== userId && u.userId !== hostId)
-                        .map((u) => (
-                          <div key={u.userId} className="popover-user-row">
-                            <div className="user-avatar">
-                              {u.username?.charAt(0).toUpperCase() || "U"}
-                            </div>
-                            <div className="user-details">
-                              <span className="user-name">{u.username}</span>
-                              <span className="user-status-online">
-                                <span className="status-dot-sm" />
-                                Online
-                              </span>
-                            </div>
-                            <button
-                              className="popover-kick-btn"
-                              onClick={() => handleKickUser(u.userId, u.username)}
-                              title={`Kick ${u.username}`}
-                            >
-                              <UserMinus size={11} strokeWidth={2.2} />
-                              <span>Kick</span>
-                            </button>
-                          </div>
-                        ))}
-
-                      {roomUsers.filter((u) => u.userId !== userId && u.userId !== hostId).length === 0 && (
-                        <div className="popover-empty">No other users in room</div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-
-          <span
-            className="room-badge"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              color: "#FFFFFF",
-              border: "1px solid rgba(255, 16, 40, 0.35)",
-              background: "rgba(255, 16, 40, 0.08)",
-            }}
-          >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            {username}
-          </span>
+          <RoomParticipants socket={socket} roomId={roomId} username={username}
+            userId={userId} hostId={hostId} users={roomUsers} count={memberCount} />
           <div className="sync-indicator">
             <span className="sync-dot" style={connected ? undefined : { background: "#efb347" }} />
             <span className="sync-text">{connected ? "Connected" : "Connecting…"}</span>
@@ -489,193 +349,6 @@ const StreamRoom = () => {
           align-items: center;
           gap: 12px;
         }
-        .room-badge {
-          font-size: 0.72rem;
-          font-weight: 600;
-          color: #94a3b8;
-          background: rgba(255,255,255,0.05);
-          padding: 4px 10px;
-          border-radius: 6px;
-          border: 1px solid rgba(255,255,255,0.08);
-          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .room-members-indicator {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          cursor: default;
-        }
-        .host-members-wrapper {
-          position: relative;
-        }
-        .host-members-btn {
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .host-members-btn:hover, .host-members-btn.active {
-          background: rgba(255, 16, 40, 0.12);
-          border-color: rgba(255, 16, 40, 0.4);
-          color: #fff;
-        }
-        .host-pill {
-          font-size: 0.6rem;
-          background: rgba(255, 16, 40, 0.18);
-          color: #FF5A78;
-          border: 1px solid rgba(255, 16, 40, 0.3);
-          padding: 1px 5px;
-          border-radius: 4px;
-          margin-left: 2px;
-          font-weight: 700;
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-          letter-spacing: 0.5px;
-        }
-
-        /* Host-Only Popover */
-        .host-popover {
-          position: absolute;
-          top: calc(100% + 8px);
-          left: 0;
-          width: 260px;
-          background: rgba(18, 18, 24, 0.98);
-          backdrop-filter: blur(16px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 12px;
-          box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
-          z-index: 100;
-          overflow: hidden;
-        }
-        .host-popover-header {
-          padding: 10px 14px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          background: rgba(255, 255, 255, 0.02);
-        }
-        .popover-title {
-          font-size: 0.78rem;
-          font-weight: 700;
-          color: #f1f5f9;
-        }
-        .popover-badge {
-          font-size: 0.65rem;
-          color: #64748b;
-          background: rgba(255, 255, 255, 0.06);
-          padding: 1px 6px;
-          border-radius: 4px;
-          font-weight: 600;
-        }
-        .host-popover-list {
-          padding: 6px;
-          max-height: 240px;
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-        .popover-user-row {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 6px 8px;
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.03);
-          transition: background 0.15s;
-        }
-        .popover-user-row:hover {
-          background: rgba(255, 255, 255, 0.05);
-        }
-        .host-row {
-          border-color: rgba(255, 16, 40, 0.2);
-          background: rgba(255, 16, 40, 0.04);
-        }
-        .user-avatar {
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.08);
-          color: #cbd5e1;
-          font-size: 0.72rem;
-          font-weight: 700;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .host-avatar {
-          background: linear-gradient(135deg, #FF1028, #A30816);
-          color: #fff;
-        }
-        .user-details {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-        }
-        .user-name {
-          font-size: 0.78rem;
-          font-weight: 600;
-          color: #f1f5f9;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .you-label {
-          font-size: 0.65rem;
-          color: #64748b;
-          margin-left: 4px;
-          font-weight: 400;
-        }
-        .user-role-tag {
-          font-size: 0.62rem;
-          color: #FF5A78;
-          font-weight: 600;
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-        }
-        .user-status-online {
-          font-size: 0.62rem;
-          color: #22c55e;
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-        }
-        .status-dot-sm {
-          width: 5px; height: 5px; border-radius: 50%;
-          background: #22c55e;
-        }
-        .popover-kick-btn {
-          background: rgba(239, 68, 68, 0.12);
-          border: 1px solid rgba(239, 68, 68, 0.3);
-          color: #f87171;
-          border-radius: 6px;
-          padding: 3px 7px;
-          font-size: 0.68rem;
-          font-weight: 600;
-          cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-          transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .popover-kick-btn:hover {
-          background: rgba(239, 68, 68, 0.28);
-          border-color: rgba(239, 68, 68, 0.6);
-          color: #fff;
-        }
-        .popover-empty {
-          padding: 14px 8px;
-          text-align: center;
-          font-size: 0.72rem;
-          color: #64748b;
-        }
-
         .sync-indicator {
           display: flex;
           align-items: center;
@@ -830,7 +503,6 @@ const StreamRoom = () => {
 
         @media (max-width: 600px) {
           .stream-room-header { padding: 0 12px; height: 46px; min-height: 46px; }
-          .room-badge { padding: 3px 6px; font-size: 0.68rem; }
           .btn-leave { padding: 5px 10px; font-size: 0.7rem; }
           .btn-icon { width: 32px; height: 32px; }
           .main-content { padding: 6px; }
