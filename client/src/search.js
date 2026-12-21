@@ -6,10 +6,12 @@ export const publicPages = {
     description: "Watch YouTube together in sync or share your screen with sound. Create a free room, invite friends by link and chat or video call on your phone or laptop.",
   },
   "/youtube-watch-party": {
-    title: "YouTube Watch Party – Watch YouTube Together | WatchParty",
+    breadcrumb: "YouTube watch party",
+    title: "Watch YouTube Together with Friends | WatchParty",
     description: "Start a free YouTube watch party on mobile or desktop. Paste a video link, invite friends and sync play, pause and seeking in your browser. No extension needed.",
   },
   "/screen-share-with-audio": {
+    breadcrumb: "Screen sharing",
     title: "How to Share Your Screen With Sound | WatchParty",
     description: "Share a browser tab with audio from your computer. Learn how friends can watch on a phone and what to check if the picture is black or sound is missing.",
   },

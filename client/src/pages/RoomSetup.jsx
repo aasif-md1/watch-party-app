@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { youtubeVideoId } from "../youtube";
 import { InviteActions } from "../components/RoomInvite";
 import { parseInvite } from "../roomInvite";
 import { enterRoomDisplay } from "../roomDisplay";
@@ -322,21 +323,6 @@ function DataPixelArcBackground() {
 }
 
 /* ──────────────────────────────────────────────────────────────────────── */
-/*  YOUTUBE VALIDATION                                                     */
-/* ──────────────────────────────────────────────────────────────────────── */
-
-const isValidYouTubeUrl = (url) => {
-  const patterns = [
-    /^(https?:\/\/)?(www\.)?youtube\.com\/watch\?.*v=[\w-]{11}/,
-    /^(https?:\/\/)?(www\.)?youtu\.be\/[\w-]{11}/,
-    /^(https?:\/\/)?(www\.)?youtube\.com\/embed\/[\w-]{11}/,
-    /^(https?:\/\/)?(www\.)?youtube\.com\/shorts\/[\w-]{11}/,
-    /^(https?:\/\/)?m\.youtube\.com\/watch\?.*v=[\w-]{11}/,
-  ];
-  return patterns.some((pattern) => pattern.test(url.trim()));
-};
-
-/* ──────────────────────────────────────────────────────────────────────── */
 /*  SHARED INPUT STYLES                                                    */
 /* ──────────────────────────────────────────────────────────────────────── */
 
@@ -372,13 +358,18 @@ const RoomSetup = () => {
   const socket = useSocket();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
 
   const initialTab = searchParams.get("action") === "join" ? "join" : "create";
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [roomMode, setRoomMode] = useState(searchParams.get("mode") === "screenshare" ? "screenshare" : "youtube");
   const [username, setUsername] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState(() => {
+    const id = state?.youtubeId;
+    return initialTab === "create" && roomMode === "youtube" && typeof id === "string" && /^[\w-]{11}$/.test(id)
+      ? "https://www.youtube.com/watch?v=" + id : "";
+  });
   const [joinRoomId, setJoinRoomId] = useState(searchParams.get("id") || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(searchParams.has("expired") ? "This room has expired. Ask your host for a new link." : "");
@@ -416,7 +407,7 @@ const RoomSetup = () => {
     const val = e.target.value.trim();
     setVideoUrl(val);
     setError("");
-    if (val && !isValidYouTubeUrl(val)) {
+    if (val && !youtubeVideoId(val)) {
       setLinkError("Please enter a valid YouTube video link");
     } else {
       setLinkError("");
@@ -434,7 +425,7 @@ const RoomSetup = () => {
         setError("Paste a YouTube video link to start.");
         return false;
       }
-      if (!isValidYouTubeUrl(videoUrl)) {
+      if (!youtubeVideoId(videoUrl)) {
         setLinkError("Please enter a valid YouTube video link");
         return false;
       }

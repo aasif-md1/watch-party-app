@@ -12,7 +12,7 @@ export const Hero = ({ openCreateModal, openJoinModal, isHinglish }) => (
       <p className="hero-desc">
         {isHinglish
           ? "YouTube videos sync karo ya apni screen HD mein share karo. Doston ke saath dekho, baatein karo aur live react karo."
-          : "Host a free watch party with friends. Watch YouTube together in sync or share your screen with sound. Chat and video call as you watch."}
+          : <>Host a free watch party with friends. <a href="/youtube-watch-party">Watch YouTube together</a> in sync or <a href="/screen-share-with-audio">share your screen with sound</a>. Chat and video call as you watch.</>}
       </p>
       <div className="hero-actions">
         <button type="button" onClick={openCreateModal}>

@@ -16,3 +16,13 @@
 .guide-actions { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-top: 24px; }
 .guide-actions svg { flex-shrink: 0; }
 .watch-guide .guide-start { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 9px; background: #dc001b; color: white; }
+.guide-setup { margin-top: 24px; padding: 20px; border: 1px solid #ffffff26; border-radius: 16px; background: #121218; }
+.guide-setup label { font-size: .9rem; font-weight: 600; color: white; }
+.guide-setup > div { display: flex; gap: 12px; margin: 8px 0 12px; }
+.guide-setup input { flex: 1; min-width: 0; background: #070709; color: white; border: 1px solid #ffffff42; border-radius: 9px; padding: 12px; }
+.guide-setup input:focus-visible { outline: 2px solid #ff6677; }
+.guide-setup button { justify-content: center; cursor: pointer; font-weight: 600; }
+.guide-setup button:hover { background: #ed102b; }
+.guide-setup a { font-size: .9rem; }
+.guide-setup [role=alert] { color: #ff95a3; margin-bottom: 8px; }
+@media (max-width: 580px) { .guide-setup > div { flex-direction: column; } }

@@ -1,22 +1,24 @@
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Navbar } from "./home/Navbar";
 import { Footer } from "./home/Footer";
 import { useAuth } from "../hooks/useAuth";
+import { publicPages } from "../search";
+import { youtubeVideoId } from "../youtube";
 
 const youtube = {
   title: "Start a YouTube watch party",
-  summary: "Watch YouTube together with friends, even on different Wi-Fi or mobile networks. Everyone plays the video on their own device. WatchParty keeps play, pause and skipping in sync without sharing your screen.",
-  action: "Create a YouTube room",
+  summary: "Watch YouTube together with friends on a phone or computer. Paste a video link, choose a nickname and sign in with Google to create a free room. Friends join with one invite link. Play, pause and skipping sync across devices without screen sharing.",
   path: "/room?action=create",
   steps: [
     ["Copy a YouTube link", "On your phone, tap Share under the video, then Copy link. On a computer, copy the video address. Choose a single video that allows embedded playback."],
-    ["Set up the room", "Enter a nickname and paste the video link. Select Create Watch Room and sign in with Google if prompted."],
+    ["Set up the room", <>Paste the link above or <Link to="/room?action=create">open room setup</Link> and paste it there. Enter a nickname and select Create Watch Room. Sign in with Google if prompted.</>],
     ["Invite friends", "Copy the invite link, send it to friends and select Enter Room. Each friend opens the link, chooses a nickname and signs in. A room ID also works in Join a room."],
     ["Start watching", "Press play when everyone is ready. Try pausing or skipping ahead to see the other players follow. Chat and video calls are available in the sidebar."],
   ],
   help: [
+    ["Which YouTube links work?", "Use a video link from YouTube, including a youtu.be share link or a Short. For a playlist, open the individual video first. Only that video is added to the room."],
     ["Can I join from my phone?", "Open the invite in your browser and sign in with Google. If your friend sent a room ID instead, choose Join a room and paste it there. You don’t need an extension or a second copy of the video link."],
     ["How do we hear the video and talk at the same time?", "Set the volume in each device’s YouTube player. Use the room’s call controls for your microphone and camera. Headphones help prevent the video from echoing back through the call."],
     ["Joining after playback starts?", "The player uses the room’s playback position when it loads. If your browser blocks autoplay, tap play. If someone is buffering, pause together and let the video load."],
@@ -43,6 +45,34 @@ const screen = {
   related: ["/youtube-watch-party", "Watch YouTube together in sync"],
 };
 
+function YouTubeSetup() {
+  const navigate = useNavigate();
+  const [invalid, setInvalid] = useState(false);
+  function start(event) {
+    event.preventDefault();
+    const input = event.currentTarget.elements.video;
+    const youtubeId = youtubeVideoId(input.value);
+    if (!youtubeId) {
+      setInvalid(true);
+      input.focus();
+      return;
+    }
+    navigate(youtube.path, { state: { youtubeId } });
+  }
+  return <form className="guide-setup" onSubmit={start}>
+    <label htmlFor="guide-video">YouTube video link</label>
+    <div>
+      <input id="guide-video" name="video" inputMode="url" autoComplete="off" required
+        placeholder="Paste a YouTube link" aria-invalid={invalid}
+        aria-describedby={invalid ? "guide-video-error" : undefined}
+        onChange={() => setInvalid(false)} />
+      <button className="guide-start" type="submit">Set up room <ArrowRight size={18} aria-hidden="true" /></button>
+    </div>
+    {invalid && <p role="alert" id="guide-video-error">Paste a link to one YouTube video or Short.</p>}
+    <Link to="/room?action=join">Have an invite? Join a room →</Link>
+  </form>;
+}
+
 export default function Guide() {
   const { pathname } = useLocation();
   const { user, loading, signOut } = useAuth();
@@ -51,13 +81,13 @@ export default function Guide() {
   return <>
     <Navbar user={user} authLoading={loading} signOut={signOut} />
     <main className="watch-guide">
-      <nav aria-label="Breadcrumb"><Link to="/">WatchParty</Link> / {guide === youtube ? "YouTube watch party" : "Screen sharing"}</nav>
+      <nav aria-label="Breadcrumb"><Link to="/">WatchParty</Link> / {publicPages[pathname.replace(/\/$/, "")]?.breadcrumb}</nav>
       <h1>{guide.title}</h1>
       <p>{guide.summary}</p>
-      <div className="guide-actions">
+      {guide === youtube ? <YouTubeSetup /> : <div className="guide-actions">
         <Link className="guide-start" to={guide.path}>{guide.action} <ArrowRight size={18} aria-hidden="true" /></Link>
         <Link to="/room?action=join">Join a room</Link>
-      </div>
+      </div>}
       <ol>{guide.steps.map(([title, text]) =>
         <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
       {guide.help.map(([title, text]) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}

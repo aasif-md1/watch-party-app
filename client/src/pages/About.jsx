@@ -49,18 +49,21 @@ export default function About() {
     {
       title: "Watch the same YouTube video",
       sub: "YouTube Party",
+      guide: "/youtube-watch-party",
       scenario: "A friend wants to watch on a phone, and you want to keep your desktop private.",
       steps: "Paste a YouTube link when creating the room. Each viewer streams the video directly from YouTube at a quality their connection can handle."
     },
     {
       title: "Share a browser tab",
       sub: "Screen Share",
+      guide: "/screen-share-with-audio",
       scenario: "You want to show friends a video that you have permission to share, with its original sound.",
       steps: "Create a Screen Share room on a computer. Choose the tab playing the video and enable tab audio. Some services block screen capture."
     },
     {
       title: "Join a friend’s room",
       sub: "Invite link or room ID",
+      guide: "/room?action=join",
       scenario: "Your friend sent a room ID instead of a video link.",
       steps: "Select Join a room, enter the ID and choose your nickname. Sign in with Google if asked. The room already knows what you are watching."
     }
@@ -233,6 +236,9 @@ export default function About() {
                       {prob.steps}
                     </p>
                   </div>
+                  <Link to={prob.guide} style={{ color: "#ff8290", marginTop: "auto", fontWeight: 600 }}>
+                    {prob.guide.startsWith("/room") ? "Join a room" : prob.sub + " guide"} →
+                  </Link>
                 </div>
               ))}
             </div>

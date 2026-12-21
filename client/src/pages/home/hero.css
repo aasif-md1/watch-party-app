@@ -87,6 +87,13 @@
   color: #c8c9cf;
   text-wrap: pretty;
 }
+.hero-desc a {
+  color: #f4f4f6;
+  text-decoration: underline;
+  text-decoration-color: #ffffff70;
+  text-underline-offset: .18em;
+}
+.hero-desc a:hover, .hero-desc a:focus-visible { text-decoration-color: #ff4055; }
 .hero-actions, .hero-notes, .hero-notes li, .hero-actions button {
   display: flex;
   align-items: center;

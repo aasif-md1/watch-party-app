@@ -9,7 +9,14 @@ function structuredData(path, page) {
     { ...organization, "@type": "Organization", name: "WatchParty", url: origin + "/", logo: origin + "/pwa-512.png" },
     { ...site, "@type": "WebSite", name: "WatchParty", url: origin + "/", publisher: organization },
     { "@type": page.type || "WebPage", "@id": origin + path + "#page", url: origin + path,
-      name: page.title, description: page.description, inLanguage: "en", isPartOf: site },
+      name: page.title, description: page.description, inLanguage: "en", isPartOf: site,
+      ...(page.breadcrumb && { breadcrumb: {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "WatchParty", item: origin + "/" },
+          { "@type": "ListItem", position: 2, name: page.breadcrumb, item: origin + path },
+        ],
+      } }) },
   ];
   if (path === "/") {
     graph.push({
