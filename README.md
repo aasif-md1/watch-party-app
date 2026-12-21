@@ -10,6 +10,8 @@
 2. At showtime, choose a room type below. Create the room and send the separate invite link to your group. The plan itself doesn't open a room.
 3. Ask friends to join with the invite or room ID. Keep both within your group. Anyone with either can join as a guest. Host permissions depend on a private per-room token in the creator’s tab. Removing someone blocks that session, but they can return with a new session if they still have the link.
 
+Hosts can also choose **Block** in Participants. The server removes matching sessions and denies re-entry to that room for 15 minutes using the session, browser ID and verified Google account when available. New guests sharing the blocked IP may have to wait, while existing peers can reconnect. A guest with a different browser identity and network cannot reliably be identified. Set `FIREBASE_PROJECT_ID` on the server for account verification, independently of TURN credentials.
+
 | What you want to do | How it works |
 | --- | --- |
 | [Watch YouTube together](https://watchparty.website/youtube-watch-party) | Paste a link to one embeddable video. Each device loads its own player. Play, pause and seek events are shared over Socket.IO. Buffering can affect timing. |

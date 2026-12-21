@@ -373,6 +373,10 @@ const RoomSetup = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(() => {
     const reason = searchParams.get("reason");
+    if (reason === "blocked" && Number.isFinite(state?.until) && state.until > Date.now()) {
+      const time = new Date(state.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return roomErrors.blocked + " You can try again at " + time + ".";
+    }
     return Object.hasOwn(roomErrors, reason) ? roomErrors[reason] : "";
   });
   const [linkError, setLinkError] = useState("");

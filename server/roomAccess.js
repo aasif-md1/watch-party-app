@@ -28,6 +28,58 @@ function clientAddress(socket) {
     ? edge : socket.handshake.address;
 }
 
+// Keep private identifiers out of the public member list and unlinkable
+// between rooms. Only a verified Firebase subject can supply the account key.
+function moderationKeys(roomId, browserToken, uid, socket) {
+  const key = (type, value) => value ? createHmac("sha256", sessionKey)
+    .update(JSON.stringify([roomId, type, value])).digest("base64url") : null;
+  const address = clientAddress(socket);
+  // Never treat a shared Render reverse proxy as a visitor.
+  const trusted = process.env.RENDER !== "true" || address === socket.handshake.headers["cf-connecting-ip"];
+  return {
+    browser: key("browser", typeof browserToken === "string" && /^[\w-]{32}$/.test(browserToken) && browserToken),
+    account: key("account", uid),
+    network: key("network", trusted && isIP(address) && address),
+  };
+}
+
+const BLOCK_MS = 15 * 60 * 1000;
+
+function blockParticipant(room, target, now = Date.now()) {
+  const until = now + BLOCK_MS;
+  const targets = [];
+  const networks = new Map();
+  for (const member of room.users.values()) {
+    if (member.userId === room.hostId) continue;
+    if (member === target || (target.account && member.account === target.account) ||
+        (target.browser && member.browser === target.browser)) {
+      targets.push(member);
+      if (member.network) networks.set(member.network, new Set());
+    }
+  }
+  // Only preserve sessions of unrelated peers already sharing this address.
+  for (const peer of room.users.values()) networks.get(peer.network)?.add(peer.userId);
+  for (const member of targets) {
+    networks.get(member.network)?.delete(member.userId);
+    for (const key of [member.userId, member.browser, member.account]) {
+      if (key) room.blocks.set(key, { until });
+    }
+  }
+  for (const [network, peers] of networks) room.blocks.set(network, { until, peers });
+  return targets;
+}
+
+function blockedUntil(room, member, now = Date.now()) {
+  // Use the server clock. Retrying a join never extends the block.
+  for (const [key, entry] of room.blocks) {
+    if (entry.until <= now) room.blocks.delete(key);
+  }
+  if (member.userId === room.hostId) return 0;
+  const network = room.blocks.get(member.network);
+  return Math.max(...[member.userId, member.browser, member.account].map(key => room.blocks.get(key)?.until || 0),
+    network && !member.account && !network.peers.has(member.userId) ? network.until : 0);
+}
+
 function limiter(limit, windowMs) {
   const buckets = new Map();
   return (key, now = Date.now()) => {
@@ -44,4 +96,4 @@ function limiter(limit, windowMs) {
   };
 }
 
-module.exports = { memberId, validRoomId, nickname, clientAddress, limiter };
+module.exports = { memberId, validRoomId, nickname, clientAddress, limiter, moderationKeys, blockParticipant, blockedUntil };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
+import { useRoomAdmission } from "../hooks/useRoomAdmission";
 import VideoPlayer from "../components/VideoPlayer";
 import RoomInvite from "../components/RoomInvite";
 import RoomParticipants from "../components/RoomParticipants";
@@ -16,6 +17,7 @@ const StreamRoom = () => {
   const navigate = useNavigate();
   const socket = useSocket();
   const { sessionToken, username } = useOutletContext();
+  useRoomAdmission(socket, roomId, "youtube", username, sessionToken);
   const playerRef = useRef(null);
 
   const [userId, setUserId] = useState("");
@@ -38,7 +40,6 @@ const StreamRoom = () => {
   const isBuffering = useRef(false);
 
   useEffect(() => () => {
-    if (socket.connected) socket.emit("leave_room", roomId);
     clearTimeout(chatToastTimer.current);
   }, [roomId, socket]);
 
@@ -75,10 +76,6 @@ const StreamRoom = () => {
   }, [activeTab, showSidebar]);
 
   useEffect(() => {
-    const joinPayload = { roomId, username, sessionToken, roomType: "youtube" };
-
-    const joinRoom = () => socket.emit("join_room", joinPayload);
-    if (socket.connected) joinRoom();
     const onDisconnect = () => setConnected(false);
 
     const handleRoomState = (state) => {
@@ -125,35 +122,22 @@ const StreamRoom = () => {
       if (hId) setHostId(hId);
     };
 
-    const handleKicked = () => {
-      navigate("/room?action=join&reason=removed", { replace: true });
-    };
-
-    const handleUnavailable = data => {
-      if (data.roomId === roomId) navigate("/room?action=join&reason=" + encodeURIComponent(data.reason || "expired"), { replace: true });
-    };
-    socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
     socket.on("video_state_update", handleVideoStateUpdate);
     socket.on("video_seek", handleVideoSeek);
     socket.on("room_users_update", handleRoomUsers);
     socket.on("member_count_update", (count) => setMemberCount(count));
-    socket.on("kicked_from_room", handleKicked);
-    socket.on("connect", joinRoom);
     socket.on("disconnect", onDisconnect);
 
     return () => {
-      socket.off("connect", joinRoom);
       socket.off("disconnect", onDisconnect);
-      socket.off("room_unavailable", handleUnavailable);
       socket.off("room_state", handleRoomState);
       socket.off("video_state_update", handleVideoStateUpdate);
       socket.off("video_seek", handleVideoSeek);
       socket.off("room_users_update", handleRoomUsers);
       socket.off("member_count_update");
-      socket.off("kicked_from_room", handleKicked);
     };
-  }, [socket, roomId, username, sessionToken, navigate]);
+  }, [socket, roomId]);
 
   const handleProgress = useCallback((state) => {
     if (!playing || isBuffering.current || isHandlingSync.current) return;

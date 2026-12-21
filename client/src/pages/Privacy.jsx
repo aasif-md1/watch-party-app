@@ -365,7 +365,7 @@ export default function Privacy() {
                 6. Local Storage & Cookie Inventory
               </h2>
               <p style={{ margin: "0 0 16px 0" }}>
-                WatchParty does not deploy third-party advertising cookies, behavioral fingerprinting scripts, or cross-site tracking beacons. We use local and session storage for the following preferences.
+                WatchParty does not deploy third-party advertising cookies, behavioral fingerprinting scripts, or cross-site tracking beacons. We use local and session storage for preferences, room access and moderation.
               </p>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem", background: "#0E0E12", borderRadius: "8px", overflow: "hidden" }}>
@@ -383,6 +383,11 @@ export default function Privacy() {
                       <td style={{ padding: "12px 16px" }}>Persistent until cleared</td>
                     </tr>
                     <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                      <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_moderation</td>
+                      <td style={{ padding: "12px 16px" }}>Random browser ID shared across tabs to enforce temporary room blocks</td>
+                      <td style={{ padding: "12px 16px" }}>Until site data is cleared</td>
+                    </tr>
+                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                       <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#FF1028" }}>wp_session_[roomId]</td>
                       <td style={{ padding: "12px 16px" }}>Your nickname, private room token and account ID if signed in</td>
                       <td style={{ padding: "12px 16px" }}>Current tab session</td>
@@ -390,6 +395,7 @@ export default function Privacy() {
                   </tbody>
                 </table>
               </div>
+              <p style={{ marginTop: "16px" }}>For 15-minute host blocks, the server compares room-specific identifiers derived from your session, browser ID, IP address and verified account when available. These identifiers stay in server memory and are never shown to participants. New guests sharing a blocked IP address may also have to wait.</p>
             </section>
 
             {/* 7. Third-Party Service Providers */}

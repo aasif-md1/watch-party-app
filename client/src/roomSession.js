@@ -19,6 +19,8 @@ export const roomErrors = {
   expired: "Room unavailable. Ask the host for a new invite.",
   rate: "Too many attempts. Please wait a minute and try again.",
   removed: "The host removed you from this room.",
+  blocked: "The host set a 15-minute block for this room.",
+  auth: "We couldn’t verify your Google sign-in. Please try again.",
   replaced: "This room session is active in another tab.",
   nickname: "Please choose a visible nickname of up to 25 characters.",
 };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
+import { useRoomAdmission } from "../hooks/useRoomAdmission";
 import RoomInvite from "../components/RoomInvite";
 import RoomParticipants from "../components/RoomParticipants";
 import RoomFullscreen from "../components/RoomFullscreen";
@@ -19,6 +20,7 @@ const ScreenShareRoom = () => {
   const navigate = useNavigate();
   const socket = useSocket();
   const { sessionToken, username } = useOutletContext();
+  useRoomAdmission(socket, roomId, "screenshare", username, sessionToken);
 
   const [userId, setUserId] = useState("");
   const [isMobile, setIsMobile] = useState(false);
@@ -45,7 +47,6 @@ const ScreenShareRoom = () => {
   }, [isPresenter]);
 
   useEffect(() => () => {
-    if (socket.connected) socket.emit("leave_room", roomId);
     clearTimeout(chatToastTimer.current);
   }, [roomId, socket]);
 
@@ -99,8 +100,6 @@ const ScreenShareRoom = () => {
 
   // Join room & socket events
   useEffect(() => {
-    const joinPayload = { roomId, username, sessionToken, roomType: "screenshare" };
-
     const handleShareStarted = ({ presenterId }) => {
       if (!presenterId || presenterId === socket.id || localStreamRef.current) return;
       setIsSharing(true);
@@ -123,21 +122,15 @@ const ScreenShareRoom = () => {
       setUserId(state.userId);
       setConnectionStatus("connected");
       if (state.hostId) setHostId(state.hostId);
-      if (state.isScreenSharing) handleShareStarted(state);
-      else handleShareStopped();
-    };
-
-    const handleConnect = () => {
-      setConnectionStatus("connected");
-      socket.emit("join_room", joinPayload);
-
+      // Resume only after the server has accepted this connection.
       if (
         isPresenterRef.current &&
         localStreamRef.current &&
         localStreamRef.current.getVideoTracks().some((t) => t.readyState === "live")
       ) {
         socket.emit("start_screen_share", { room: roomId });
-      }
+      } else if (state.isScreenSharing) handleShareStarted(state);
+      else handleShareStopped();
     };
 
     const handleDisconnect = () => setConnectionStatus("disconnected");
@@ -151,41 +144,26 @@ const ScreenShareRoom = () => {
       if (hId) setHostId(hId);
     };
 
-    const handleKicked = () => {
-      stopSharing();
-      navigate("/room?action=join&reason=removed", { replace: true });
-    };
-
-    const handleUnavailable = data => {
-      if (data.roomId === roomId) navigate("/room?action=join&reason=" + encodeURIComponent(data.reason || "expired"), { replace: true });
-    };
-    socket.on("room_unavailable", handleUnavailable);
     socket.on("room_state", handleRoomState);
-    socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("room_users_update", handleRoomUsers);
     socket.on("member_count_update", (count) => setMemberCount(count));
-    socket.on("kicked_from_room", handleKicked);
 
     socket.on("share_busy", handleShareBusy);
     socket.on("screen_share_started", handleShareStarted);
     socket.on("screen_share_stopped", handleShareStopped);
-    if (socket.connected) handleConnect();
 
     return () => {
       socket.off("share_busy", handleShareBusy);
       socket.off("screen_share_started", handleShareStarted);
       socket.off("screen_share_stopped", handleShareStopped);
-      socket.off("room_unavailable", handleUnavailable);
       socket.off("room_state", handleRoomState);
-      socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("room_users_update", handleRoomUsers);
       socket.off("member_count_update");
-      socket.off("kicked_from_room", handleKicked);
       stopSharing();
     };
-  }, [socket, roomId, username, sessionToken, navigate, stopSharing, watch, stopViewing, prunePeers]);
+  }, [socket, roomId, stopSharing, watch, stopViewing, prunePeers]);
 
   const startSharing = async () => {
     const isMobileDevice =

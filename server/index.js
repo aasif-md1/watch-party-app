@@ -1,5 +1,6 @@
 const { randomBytes } = require("node:crypto");
-const { memberId, validRoomId, nickname, clientAddress, limiter } = require("./roomAccess");
+const { memberId, validRoomId, nickname, clientAddress, limiter,
+  moderationKeys, blockParticipant, blockedUntil } = require("./roomAccess");
 const allowCreate = limiter(12, 60000);
 const allowLookup = limiter(90, 60000);
 const allowJoin = limiter(90, 60000);
@@ -12,8 +13,8 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 require("dotenv").config();
 require("dotenv").config({ path: require("node:path").join(__dirname, ".env.local") });
-const { createTurnService } = require("./turn");
-const getTurnServers = createTurnService(process.env);
+const turn = require("./turn");
+const getTurnServers = turn.createTurnService(process.env);
 
 process.on("uncaughtException", (err) => {
   console.error("Uncaught Exception in Server:", err);
@@ -56,6 +57,7 @@ const io = new Server(server, {
 //   hostId: string,
 //   users: Map<userId, { userId, username, socketId, joinedAt }>,
 //   removed: Set<userId>,
+//   blocks: Map<privateKey, { until, peers? }>,
 //   videoUrl: string,
 //   playing: boolean,
 //   seekTime: number,
@@ -123,7 +125,7 @@ io.on("connection", (socket) => {
   // All room actions must come from the current socket for a joined member.
   // Peer signaling additionally requires a live target in the same room.
   function authorize(event, data) {
-    const roomId = event === "kick_user" ? data?.roomId : data?.room;
+    const roomId = event === "kick_user" || event === "block_user" ? data?.roomId : data?.room;
     const member = activeMember(socket.id, roomId);
     if (!member) return;
     const room = rooms.get(roomId);
@@ -187,6 +189,7 @@ io.on("connection", (socket) => {
         roomType,
         hostId,
         removed: new Set(),
+        blocks: new Map(),
         users: new Map(),
         videoUrl: roomType === "youtube" ? "https://www.youtube.com/watch?v=" + data.videoId : "",
         playing: false,
@@ -208,7 +211,9 @@ io.on("connection", (socket) => {
   // ROOM JOIN / LEAVE
   // ========================
 
-  socket.on("join_room", (roomData) => {
+  let joinVersion = 0;
+  socket.on("join_room", async (roomData) => {
+    const version = ++joinVersion;
     try {
       const roomId = roomData?.roomId;
       if (!validRoomId(roomId)) return;
@@ -220,6 +225,24 @@ io.on("connection", (socket) => {
       if (!currentRoom || currentRoom.roomType !== roomData.roomType || !userId) return unavailable("expired");
       if (!username) return unavailable("nickname");
       if (currentRoom.removed.has(userId)) return unavailable("removed");
+      let uid;
+      if (roomData.idToken !== undefined && process.env.FIREBASE_PROJECT_ID) {
+        try {
+          if (typeof roomData.idToken !== "string" || roomData.idToken.length > 8192) return unavailable("auth");
+          uid = await turn.verifyUser(roomData.idToken, process.env.FIREBASE_PROJECT_ID);
+        } catch {
+          if (version === joinVersion) unavailable("auth");
+          return;
+        }
+        // A newer join, leave, or moderation action can race verification.
+        if (!socket.connected || version !== joinVersion) return;
+        if (rooms.get(roomId) !== currentRoom) return unavailable("expired");
+        if (currentRoom.removed.has(userId)) return unavailable("removed");
+      }
+      const member = { userId, username, socketId: socket.id, joinedAt: Date.now(),
+        ...moderationKeys(roomId, roomData.browserToken, uid, socket) };
+      const until = blockedUntil(currentRoom, member);
+      if (until) return socket.emit("room_unavailable", { roomId, reason: "blocked", until });
       const previous = socketUserMap.get(socket.id);
       if (previous && (previous.roomId !== roomId || previous.userId !== userId)) leaveRoom();
       const existing = currentRoom.users.get(userId);
@@ -234,12 +257,7 @@ io.on("connection", (socket) => {
       clearTimeout(roomCleanupTimers.get(roomId));
       roomCleanupTimers.delete(roomId);
       // Add or update user in room
-      currentRoom.users.set(userId, {
-        userId,
-        username,
-        socketId: socket.id,
-        joinedAt: Date.now(),
-      });
+      currentRoom.users.set(userId, member);
       socketUserMap.set(socket.id, { roomId, userId });
 
       // If presenter reconnected
@@ -369,66 +387,59 @@ io.on("connection", (socket) => {
   });
 
   // ========================
-  // HOST KICK USER
+  // HOST MODERATION
   // ========================
 
-  onRoomEvent("kick_user", (data) => {
-    try {
-      if (!data || !data.roomId || !data.targetUserId) return;
-      const { roomId, targetUserId } = data;
-      const room = rooms.get(roomId);
-      if (!room || room.hostId !== activeMember(socket.id, roomId)?.userId) return;
+  function moderate(event, data, reply) {
+    const acknowledge = ok => { if (typeof reply === "function") reply({ ok }); };
+    if (!authorize(event, data)) return acknowledge(false);
+    const { roomId, targetUserId, targetSocketId } = data;
+    const room = rooms.get(roomId);
+    const target = room.users.get(targetUserId);
+    const block = event === "block_user";
+    if (room.hostId !== data.userId || !target || targetUserId === room.hostId ||
+        ((block || targetSocketId !== undefined) && target.socketId !== targetSocketId)) return acknowledge(false);
 
-      // Host cannot kick themselves
-      if (targetUserId === room.hostId) return;
-
-      const targetUser = room.users.get(targetUserId);
-      if (!targetUser) return;
-
-      room.removed.add(targetUserId);
-
+    // Remove revokes a single session. A block expires for every matching session.
+    if (!block) room.removed.add(targetUserId);
+    const targets = block ? blockParticipant(room, target) : [target];
+    for (const targetUser of targets) {
       // If target user was screen sharing, stop it
-      if (room.presenterId === targetUser.socketId || room.presenterUserId === targetUserId) {
+      if (room.presenterId === targetUser.socketId || room.presenterUserId === targetUser.userId) {
+        clearTimeout(presenterGraceTimers.get(roomId));
+        presenterGraceTimers.delete(roomId);
         room.presenterId = null;
         room.presenterUserId = null;
         room.isScreenSharing = false;
         io.to(roomId).emit("screen_share_stopped", { presenterId: targetUser.socketId });
       }
 
-      // Send kick notification to target user socket
       io.to(targetUser.socketId).emit("kicked_from_room", {
-        reason: "You were removed from the room by the host.",
+        roomId, reason: block ? "blocked" : "removed",
+        until: block ? room.blocks.get(targetUser.userId).until : undefined,
       });
-
-      // Target socket leaves room
-      const targetSocket = io.sockets.sockets.get(targetUser.socketId);
-      if (targetSocket) {
-        targetSocket.leave(roomId);
-      }
-
-      // Remove from room state
-      room.users.delete(targetUserId);
+      io.sockets.sockets.get(targetUser.socketId)?.leave(roomId);
+      room.users.delete(targetUser.userId);
       socketUserMap.delete(targetUser.socketId);
-
-      // Post system announcement to chat
-      const sysMsg = {
-        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        room: roomId,
-        author: "System",
-        message: `${targetUser.username} was removed by the host.`,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        isSystem: true,
-      };
-      room.messages.push(sysMsg);
-      if (room.messages.length > 1000) room.messages.shift();
-      io.to(roomId).emit("receive_message", sysMsg);
-
-      // Broadcast updated user list and member count
-      broadcastRoomUsers(roomId);
-    } catch (err) {
-      console.error("kick_user error:", err);
+      io.to(roomId).emit("peer_video_chat_disabled", { peerId: targetUser.socketId });
     }
-  });
+
+    const sysMsg = {
+      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      room: roomId,
+      author: "System",
+      message: `${target.username} was removed by the host.`,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      isSystem: true,
+    };
+    room.messages.push(sysMsg);
+    if (room.messages.length > 1000) room.messages.shift();
+    io.to(roomId).emit("receive_message", sysMsg);
+    acknowledge(true);
+    broadcastRoomUsers(roomId);
+  }
+  socket.on("kick_user", (data, reply) => moderate("kick_user", data, reply));
+  socket.on("block_user", (data, reply) => moderate("block_user", data, reply));
 
   // ========================
   // YOUTUBE VIDEO STATE SYNC
@@ -670,6 +681,7 @@ io.on("connection", (socket) => {
     }
   }
   socket.on("leave_room", roomId => {
+    joinVersion++;
     if (socketUserMap.get(socket.id)?.roomId === roomId) leaveRoom();
   });
   socket.on("disconnect", leaveRoom);

@@ -86,4 +86,4 @@ function createTurnService(env, verify = verifyUser, request = fetch) {
   return getServers;
 }
 
-module.exports = { createTurnService };
+module.exports = { createTurnService, verifyUser };
