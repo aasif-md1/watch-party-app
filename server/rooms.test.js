@@ -57,8 +57,11 @@ test("guest room supports invites, reconnect and session-bound moderation", asyn
   assert.equal(list.count, 2);
   assert.ok(!JSON.stringify([list, guestState]).includes(session.sessionToken));
   const received = waitFor(host, "receive_message");
-  guest.emit("send_message", { room: roomId, message: "Hello" });
+  const beforeSend = Date.now();
+  guest.emit("send_message", { room: roomId, message: "Hello", sentAt: 123, time: "05:58 PM" });
   const chat = await received;
+  assert.ok(Number.isSafeInteger(chat.sentAt) && chat.sentAt >= beforeSend && chat.sentAt <= Date.now());
+  assert.equal(chat.time, undefined);
   assert.equal(chat.author, "B");
   assert.equal(chat.userId, guestState.userId);
   const playback = waitFor(guest, "video_state_update");
@@ -66,10 +69,14 @@ test("guest room supports invites, reconnect and session-bound moderation", asyn
   assert.equal((await playback).seekTime, 9);
   host.disconnect();
   const refreshed = await client(t);
+  const history = waitFor(refreshed, "chat_history");
   assert.equal((await join(refreshed, session)).userId, state.hostId);
+  assert.equal((await history)[0].sentAt, chat.sentAt);
   const kicked = waitFor(guest, "kicked_from_room");
+  const announcement = waitFor(refreshed, "receive_message");
   refreshed.emit("kick_user", { roomId, targetUserId: guestState.userId });
   await kicked;
+  assert.ok((await announcement).sentAt >= chat.sentAt);
   assert.equal((await join(guest, friend, "room_unavailable")).reason, "removed");
 });
 

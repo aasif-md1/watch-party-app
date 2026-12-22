@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import DOMPurify from "dompurify";
 import { Reply, Smile, X, Send } from "lucide-react";
+import { formatChatTime } from "../chatTime";
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
 
@@ -420,7 +421,7 @@ const ChatBox = ({ socket, room, username, userId }) => {
                   </div>
                 )}
 
-                <span className="msg-time">{content.time}</span>
+                <span className="msg-time">{formatChatTime(content)}</span>
               </motion.div>
             );
           })}

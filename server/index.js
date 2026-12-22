@@ -65,7 +65,7 @@ const io = new Server(server, {
 //   presenterId: string | null,
 //   presenterUserId: string | null,
 //   isScreenSharing: boolean,
-//   messages: Array<{ id, room, author, message, time, isSystem }>
+//   messages: Array<{ id, room, author, message, sentAt, isSystem }>
 // }>
 const rooms = new Map();
 
@@ -310,7 +310,7 @@ io.on("connection", (socket) => {
         userId: data.userId,
         author: data.username,
         message: data.message.trim().slice(0, 500),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        sentAt: Date.now(),
         isSystem: false,
         replyTo: original ? { id: original.id, author: original.author, message: original.message.slice(0, 100) } : null,
         reactions: {},
@@ -429,7 +429,7 @@ io.on("connection", (socket) => {
       room: roomId,
       author: "System",
       message: `${target.username} was removed by the host.`,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      sentAt: Date.now(),
       isSystem: true,
     };
     room.messages.push(sysMsg);
